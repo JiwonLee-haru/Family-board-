@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-27T13:19:16Z",
+  "notice": "• 오늘 오후 눈 예보, 외출 시 우산 챙기기\n• 아침·저녁 어깨 약 챙겨 먹기",
+  "schedules": [
+    {
+      "id": "sun",
+      "date": "12/27",
+      "day": "일",
+      "text": "서울상상나라 나들이 · 눈 소식",
+      "order": 10
+    },
+    {
+      "id": "mon",
+      "date": "12/28",
+      "day": "월",
+      "text": "아이포터 출석체크",
+      "order": 20
+    },
+    {
+      "id": "thu",
+      "date": "12/31",
+      "day": "목",
+      "text": "연말 건강검진·스케일링 마감",
+      "order": 30
+    },
+    {
+      "id": "fri",
+      "date": "1/1",
+      "day": "금",
+      "text": "새해 첫날",
+      "order": 40
+    }
+  ],
+  "todos": [
+    {
+      "id": "med",
+      "text": "아침·저녁 어깨 약 복용",
+      "done": false,
+      "order": 10
+    },
+    {
+      "id": "checkup",
+      "text": "연말 건강검진·스케일링 예약",
+      "done": false,
+      "order": 20
+    },
+    {
+      "id": "sticker",
+      "text": "솜선배 라인 스티커 업로드 & 페이팔 인증",
+      "done": false,
+      "order": 30
+    },
+    {
+      "id": "haru",
+      "text": "HARU TIMES 인쇄하기",
+      "done": false,
+      "order": 40
+    },
+    {
+      "id": "travel",
+      "text": "2월 말 여행지 고르기",
+      "done": false,
+      "order": 50
+    }
+  ],
+  "photos": []
+}

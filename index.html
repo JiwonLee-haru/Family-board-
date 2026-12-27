@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>우리 집 식탁 보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/*
+  우리 집 식탁 보드 — 식탁 위 아이패드에 놓고 아침·저녁으로 가족이 함께 보는 보드
+
+  후보 셋 (재료도 색도 서로 다른 것):
+  1. 원목 식탁 위 린넨·코르크 가족 보드 — 웜 샌드 린넨 바탕 + 오크 원목 테두리 + 마스킹테이프로 붙인 쪽지 + 폴라로이드 사진 프레임.
+  2. 냉장고 문에 붙인 자석 메모 보드 — 쿨 화이트 에나멜 문 + 파스텔 컬러 마그넷 + 스티커 메모.
+  3. 카페 벽면의 초크보드 메뉴판 — 딥 슬레이트 판 + 분필 손글씨 + 목재 몰딩.
+
+  고른 것: 1번, 원목 식탁 위 린넨 가족 보드.
+  이유: 이 화면은 벽이나 냉장고 문이 아니라 밥상 위에 놓여 밥을 먹으며 가족이 같이 들여다보는 물건이다.
+  차가운 에나멜(2)이나 어두운 슬레이트(3)보다, 밥상에 깔린 린넨 행주와 원목 도마, 테이프로 붙인 쪽지와 폴라로이드가 그 시간과 장소에 맞는다.
+  바탕은 웜 샌드 린넨(#efe2cc)에 직조 결, 가장자리는 오크 원목(#a87144) 테두리, 그 위에 크림빛 종이(#fbf5e8) 쪽지를 반투명 마스킹테이프로 붙였다.
+  사진은 흰 폴라로이드 액자에 끼우고 캡션은 Gaegu 손글씨, 시계·제목은 Jua, 일정·할 일은 Noto Sans KR(Google Fonts, 없으면 Apple SD Gothic Neo).
+  GitHub Pages + 아이패드 미니 레티나(iOS 12 사파리)용: 순수 ES5, 높이는 100%만 사용, flex gap 대신 margin, 실시간 날씨는 Open-Meteo.
+  다크모드는 같은 식탁의 불을 끈 모습 — 월넛/에스프레소(#2c211a, #3a2c22) 바탕에 촛불 같은 앰버(#f39a6e) 강조.
+
+  판 넷: 우리 집 앨범 · 오늘의 알림장(notice.today) · 이번 주 일정 · 우리 집 할 일.
+  아이패드 가로(>=900px)에서는 좌측 열에 앨범+알림장, 가운데 일정, 오른쪽 할 일 세 열로 놓고
+  화면 높이(1024×660~768)에 스크롤 없이 맞춘다(목록은 패널 안에서 스크롤).
+*/
+
+:root {
+  --wood: #a87144;
+  --wood-hi: #c68e58;
+  --wood-lo: #7c4f2c;
+  --linen: #efe2cc;
+  --linen-lo: #e3d2b6;
+  --paper: #fbf5e8;
+  --paper-lo: #f2e8d4;
+  --edge: #e0cfb1;
+  --ink: #3a2a1d;
+  --ink-soft: #5e4835;
+  --oak: #7f4f2c;
+  --accent: #b0431f;
+  --accent-ink: #fff8ec;
+  --accent-wash: #f3d9c5;
+  --tape: rgba(212, 174, 112, 0.72);
+  --tape-stripe: rgba(255, 246, 224, 0.35);
+  --polaroid: #fffaf0;
+  --polaroid-edge: #e7d9bf;
+  --shadow: rgba(74, 46, 20, 0.22);
+  --sheen: rgba(255, 255, 255, 0.5);
+  --good: #2f6b45;
+  --fair: #7d5a0c;
+  --bad: #b0431f;
+  --worst: #8f2a1c;
+  --rule: rgba(176, 67, 31, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wood: #3c2a1e;
+    --wood-hi: #4d3728;
+    --wood-lo: #281b12;
+    --linen: #2c211a;
+    --linen-lo: #241a14;
+    --paper: #3a2c22;
+    --paper-lo: #33261d;
+    --edge: #4d3a2c;
+    --ink: #f3e7d3;
+    --ink-soft: #c8b49c;
+    --oak: #e0ac74;
+    --accent: #f39a6e;
+    --accent-ink: #2a1609;
+    --accent-wash: #573425;
+    --tape: rgba(196, 160, 104, 0.34);
+    --tape-stripe: rgba(255, 240, 210, 0.12);
+    --polaroid: #e3d7c1;
+    --polaroid-edge: #b7a78c;
+    --shadow: rgba(0, 0, 0, 0.45);
+    --sheen: rgba(255, 255, 255, 0.045);
+    --good: #8fd0a4;
+    --fair: #e0bb63;
+    --bad: #f39a6e;
+    --worst: #ff8b7a;
+    --rule: rgba(243, 154, 110, 0.24);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(176, 67, 31, 0.15); }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--wood); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  min-height: 100vh;
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  color: var(--ink);
+  background-color: var(--wood);
+  background-image: repeating-linear-gradient(91deg,
+    rgba(48, 24, 6, 0.10) 0px, rgba(48, 24, 6, 0.10) 1px,
+    transparent 1px, transparent 11px,
+    rgba(255, 236, 200, 0.08) 11px, rgba(255, 236, 200, 0.08) 13px,
+    transparent 13px, transparent 26px);
+  padding: 10px 10px 10px;
+  padding-bottom: calc(10px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-orient: vertical;
+  flex-direction: column;
+}
+button { font-family: inherit; }
+
+/* ---------- 린넨 매트 (식탁 위 매트) ---------- */
+.mat {
+  border-radius: 20px;
+  background-color: var(--linen);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120, 88, 48, 0.055) 0px, rgba(120, 88, 48, 0.055) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(120, 88, 48, 0.045) 0px, rgba(120, 88, 48, 0.045) 1px, transparent 1px, transparent 4px),
+    linear-gradient(180deg, var(--wood-hi) 0, var(--linen) 90px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 2px 12px rgba(90, 58, 26, 0.20), 0 2px 0 var(--wood-lo);
+  padding: 12px 14px 10px;
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-orient: vertical;
+  flex-direction: column;
+  -webkit-box-flex: 1;
+  flex: 1 1 auto;
+}
+
+/* ---------- 상단: 날짜·시계·날씨·미세먼지 ---------- */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-gap: 4px 16px;
+  align-items: center;
+  margin: 0 2px 12px;
+}
+.clock-box { min-width: 0; }
+.date-line { font-size: 14.5px; font-weight: 600; color: var(--ink-soft); line-height: 1.3; letter-spacing: 0.01em; }
+.clock { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 44px; line-height: 1.02; color: var(--ink); white-space: nowrap; }
+.clock .sec { font-size: 20px; color: var(--ink-soft); margin-left: 1px; }
+
+.weather-box { min-width: 0; }
+.w-now { display: flex; align-items: center; }
+.w-icon { font-size: 38px; line-height: 1; margin-right: 8px; }
+.w-temp { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 40px; line-height: 1; margin-right: 10px; color: var(--ink); white-space: nowrap; }
+.w-meta { min-width: 0; flex: 1 1 auto; }
+.w-cond { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.w-sub { font-size: 13px; color: var(--ink-soft); line-height: 1.38; margin-top: 1px; }
+.w-refresh {
+  flex: 0 0 auto; width: 44px; height: 44px; margin-left: 6px; padding: 0;
+  border-radius: 50%; border: 1.5px solid var(--edge); background: var(--paper-lo); color: var(--ink); cursor: pointer;
+  box-shadow: 0 2px 0 var(--edge);
+}
+.w-refresh svg { width: 22px; height: 22px; display: block; margin: 0 auto; }
+.w-refresh:active { transform: translateY(1px); box-shadow: none; }
+.w-refresh.spinning svg { -webkit-animation: spin 0.9s linear infinite; animation: spin 0.9s linear infinite; }
+@-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.w-snow {
+  display: inline-block; margin-top: 5px; padding: 3px 10px 3px 8px;
+  background: var(--accent-wash); color: var(--accent);
+  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 14.5px; line-height: 1.35; border-radius: 10px;
+}
+.w-hours { display: flex; flex-wrap: wrap; margin: 5px -3px 0; }
+.h-chip {
+  display: inline-flex; align-items: center; margin: 2px 3px; padding: 2px 7px;
+  border-radius: 9px; background: var(--paper-lo); border: 1px solid var(--edge);
+  font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); white-space: nowrap;
+}
+.h-chip .h-time { margin-right: 3px; }
+.h-chip .h-ico { margin-right: 3px; font-size: 13px; }
+.h-chip .h-chance { font-weight: 700; color: var(--ink); }
+.h-chip .h-chance.hi { color: var(--accent); }
+
+.air-box { min-width: 0; }
+.air-chips { display: flex; flex-wrap: wrap; margin: 0 -3px; }
+.air-chip {
+  display: inline-block; margin: 2px 3px; padding: 3px 9px; border-radius: 10px;
+  background: var(--paper-lo); border: 1px solid var(--edge);
+  font-size: 13px; line-height: 1.45; color: var(--ink-soft); white-space: nowrap;
+}
+.air-chip b { font-weight: 700; color: var(--ink); }
+.air-chip .grade { font-weight: 700; }
+.air-chip.g-good .grade { color: var(--good); }
+.air-chip.g-fair .grade { color: var(--fair); }
+.air-chip.g-bad .grade { color: var(--bad); }
+.air-chip.g-worst .grade { color: var(--worst); }
+.air-chip .val { font-weight: 700; color: var(--ink); }
+.air-station { font-size: 12.5px; color: var(--ink-soft); margin: 4px 3px 2px; }
+.attr { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+.attr a, .foot a { color: var(--ink-soft); text-decoration: underline; }
+
+/* ---------- 본문: 앨범 · 일정 · 할 일 (쪽지 세 장) ---------- */
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-gap: 14px 13px;
+  align-items: start;
+  -webkit-box-flex: 1;
+  flex: 1 0 auto;
+}
+.panel {
+  position: relative;
+  min-width: 0;
+  background-color: var(--paper);
+  background-image: linear-gradient(180deg, var(--sheen), transparent 70px);
+  border-radius: 6px 12px 8px 10px;
+  padding: 14px 13px 12px;
+  box-shadow: 0 1px 0 var(--edge), 0 8px 18px var(--shadow);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -8px; left: 50%;
+  width: 76px; height: 19px;
+  margin-left: -38px;
+  background-color: var(--tape);
+  background-image: repeating-linear-gradient(90deg, var(--tape-stripe) 0px, var(--tape-stripe) 3px, transparent 3px, transparent 8px);
+  border-left: 1px dashed rgba(255, 255, 255, 0.45);
+  border-right: 1px dashed rgba(255, 255, 255, 0.45);
+  -webkit-transform: rotate(-2deg);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+.panel h2 {
+  display: inline-block;
+  margin: 0 0 0 -3px;
+  padding: 0 3px 2px;
+  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-weight: normal;
+  font-size: 21px;
+  line-height: 1.25;
+  color: var(--ink);
+  background: linear-gradient(to top, var(--accent-wash) 0, var(--accent-wash) 32%, transparent 32%);
+}
+.panel-note { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+
+/* ---------- 앨범 ---------- */
+.album-count { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 15px; color: var(--ink-soft); }
+.polaroid {
+  position: relative;
+  margin: 6px 5px 4px;
+  padding: 10px 10px 4px;
+  background: var(--polaroid);
+  border: 1px solid var(--polaroid-edge);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgba(120, 84, 44, 0.18), 0 10px 18px var(--shadow);
+  -webkit-transform: rotate(-0.8deg);
+  transform: rotate(-0.8deg);
+}
+.photo-area { position: relative; width: 100%; padding-top: 75%; background: #2a1f18; overflow: hidden; border-radius: 2px; }
+.photo-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.photo-frame img { display: block; width: 100%; height: 100%; object-fit: contain; background: #2a1f18; }
+.photo-frame svg { display: block; width: 100%; height: 100%; }
+.photo-frame.fade { -webkit-animation: fadeIn 0.45s ease; animation: fadeIn 0.45s ease; }
+@-webkit-keyframes fadeIn { from { opacity: 0.2; } to { opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0.2; } to { opacity: 1; } }
+.caption {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 46px; padding: 8px 4px 2px;
+  font-family: Gaegu, "Apple SD Gothic Neo", sans-serif;
+  font-size: 23px; line-height: 1.12; color: #3a2a1d;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.photo-del {
+  position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0;
+  border: none; border-radius: 50%; background: rgba(30, 20, 12, 0.58); color: #fff8ec;
+  font-size: 24px; line-height: 44px; text-align: center; cursor: pointer;
+}
+.photo-del:active { background: rgba(30, 20, 12, 0.82); }
+.photo-confirm {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  padding: 10px; background: rgba(30, 20, 12, 0.76); color: #fff8ec;
+  font-size: 15px; text-align: center;
+}
+.photo-confirm .confirm-text { width: 100%; margin-bottom: 8px; font-weight: 600; }
+.photo-confirm .btn { margin: 0 4px; }
+.btn.on-dark { background: transparent; border-color: rgba(255, 248, 236, 0.75); color: #fff8ec; box-shadow: none; }
+
+.album-controls { display: flex; align-items: center; justify-content: center; margin: 8px 0 2px; }
+.ctrl {
+  width: 48px; height: 44px; margin: 0 4px; padding: 0;
+  border: 1.5px solid var(--edge); border-radius: 12px;
+  background: var(--paper-lo); color: var(--ink); cursor: pointer;
+  box-shadow: 0 2px 0 var(--edge);
+}
+.ctrl svg { width: 20px; height: 20px; display: block; margin: 0 auto; }
+.ctrl.play { width: 56px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 0 rgba(90, 36, 12, 0.35); }
+.ctrl.play .ic-play { display: none; }
+.ctrl.play.is-paused .ic-play { display: block; }
+.ctrl.play.is-paused .ic-pause { display: none; }
+.ctrl:active { -webkit-transform: translateY(1px); transform: translateY(1px); box-shadow: none; }
+
+.thumbs { display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 4px 2px 5px; }
+.thumbs::-webkit-scrollbar { height: 0; }
+.thumb {
+  flex: 0 0 auto; width: 58px; height: 50px; margin-right: 7px; padding: 3px;
+  background: var(--polaroid); border: 1.5px solid var(--polaroid-edge); border-radius: 3px;
+  overflow: hidden; cursor: pointer;
+}
+.thumb img, .thumb svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
+.thumb:active { -webkit-transform: translateY(1px); transform: translateY(1px); }
+
+.album-add { display: flex; align-items: center; margin-top: 2px; }
+.album-add .caption-input { flex: 1 1 auto; margin-right: 7px; }
+.btn {
+  height: 44px; padding: 0 14px;
+  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 16px; font-weight: normal;
+  border-radius: 12px; border: 1.5px solid var(--accent);
+  background: var(--accent); color: var(--accent-ink);
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(90, 36, 12, 0.35);
+}
+.btn:active { -webkit-transform: translateY(1px); transform: translateY(1px); box-shadow: none; }
+.btn.tiny { padding: 0 12px; font-size: 14.5px; }
+.btn.add-btn { flex: 0 0 auto; }
+.paper-input {
+  height: 44px; padding: 0 10px; min-width: 0;
+  font-family: "Noto Sans KR", sans-serif; font-size: 15px; color: var(--ink);
+  background: var(--paper-lo); border: 1.5px solid var(--edge); border-radius: 10px;
+  -webkit-appearance: none; appearance: none;
+  box-shadow: inset 0 1px 2px rgba(60, 36, 12, 0.12);
+}
+.paper-input::-webkit-input-placeholder { color: var(--ink-soft); opacity: 0.8; }
+.paper-input:focus { outline: none; border-color: var(--oak); background: var(--paper); }
+.album-msg { margin: 6px 2px 0; min-height: 18px; font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+
+/* ---------- 오늘의 알림장 ---------- */
+.notice-tools { display: flex; align-items: center; justify-content: flex-end; flex: 0 1 auto; min-width: 0; margin-left: 8px; }
+.notice-msg {
+  flex: 1 1 auto; min-width: 0; margin-right: 8px; text-align: right;
+  font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ink-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.notice-msg.is-warn { color: var(--accent); }
+.notice-save {
+  flex: 0 0 auto; height: 44px; min-width: 56px; padding: 0 12px; font-size: 14.5px;
+  background: var(--paper-lo); border-color: var(--edge); color: var(--ink); box-shadow: 0 2px 0 var(--edge);
+}
+.notice-save.is-dirty {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+  box-shadow: 0 2px 0 rgba(90, 36, 12, 0.35);
+}
+.notice-text {
+  display: block; width: 100%; flex: 0 0 auto; min-height: 0;
+  margin: 2px 0 0; padding: 0 2px;
+  border: 0; border-radius: 6px; outline: none;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(180deg, transparent 0, transparent calc(1.5em - 1px), var(--rule) calc(1.5em - 1px), var(--rule) 1.5em);
+  font-family: Gaegu, "Apple SD Gothic Neo", sans-serif;
+  font-size: 20px; line-height: 1.5; color: var(--ink);
+  resize: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  -webkit-appearance: none; appearance: none;
+}
+.notice-text::-webkit-input-placeholder { color: var(--ink-soft); opacity: 0.65; }
+.notice-text::placeholder { color: var(--ink-soft); opacity: 0.65; }
+.notice-text:focus { box-shadow: inset 0 0 0 1.5px var(--oak); }
+
+/* ---------- 이번 주 일정 ---------- */
+.sched-list, .todo-list { list-style: none; margin: 2px 0 0; padding: 0; }
+.sched-item { display: flex; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--edge); }
+.sched-item:last-child { border-bottom: none; }
+.sched-item.is-today { background: var(--accent-wash); border-radius: 10px; padding-left: 6px; padding-right: 2px; border-bottom-color: transparent; }
+.sched-date { flex: 0 0 auto; width: 50px; margin-right: 9px; text-align: center; }
+.sched-md { display: block; font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 16.5px; line-height: 1.15; color: var(--accent); white-space: nowrap; }
+.sched-dow { display: inline-block; margin-top: 2px; padding: 0 7px; border-radius: 8px; background: var(--paper-lo); border: 1px solid var(--edge); font-size: 12px; line-height: 17px; color: var(--ink-soft); }
+.sched-item.is-today .sched-dow { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.sched-text { flex: 1 1 auto; min-width: 0; font-size: 15.5px; line-height: 1.4; color: var(--ink); word-break: keep-all; overflow-wrap: break-word; }
+.icon-btn {
+  flex: 0 0 auto; width: 44px; height: 44px; margin-left: 1px; padding: 0;
+  border: none; border-radius: 10px; background: transparent; color: var(--ink-soft);
+  font-size: 22px; line-height: 44px; text-align: center; cursor: pointer;
+}
+.icon-btn:active { background: var(--accent-wash); }
+
+.confirm-bar { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; }
+.confirm-msg { flex: 1 1 auto; min-width: 0; font-size: 14px; color: var(--accent); font-weight: 600; }
+.mini-btn {
+  flex: 0 0 auto; height: 44px; min-width: 52px; padding: 0 10px; margin-left: 6px;
+  border: 1.5px solid var(--oak); border-radius: 10px; background: var(--paper-lo); color: var(--ink);
+  font-size: 14.5px; cursor: pointer;
+}
+.mini-btn.yes { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mini-btn:active { -webkit-transform: translateY(1px); transform: translateY(1px); }
+
+.add-toggle {
+  width: 100%; height: 44px; margin-top: 8px;
+  border: 1.5px dashed var(--oak); border-radius: 12px; background: transparent;
+  color: var(--oak); font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 16px; cursor: pointer;
+}
+.add-toggle:active { background: var(--accent-wash); }
+.add-form { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.add-form .paper-input { flex: 1 1 120px; margin-bottom: 6px; }
+.add-form .date-input { flex: 0 0 84px; width: 84px; margin-right: 6px; text-align: center; }
+.add-form .btn { margin: 0 0 6px 6px; }
+.form-msg { width: 100%; margin: 0 2px 4px; font-size: 13px; color: var(--accent); min-height: 0; }
+
+/* ---------- 할 일 ---------- */
+.todo-item { position: relative; display: flex; align-items: center; border-bottom: 1px dashed var(--edge); }
+.todo-item:last-child { border-bottom: none; }
+.todo-main {
+  flex: 1 1 auto; min-width: 0; min-height: 48px;
+  display: flex; align-items: center; text-align: left;
+  padding: 6px 2px; border: none; background: transparent; color: var(--ink);
+  font-family: "Noto Sans KR", sans-serif; font-size: 16px; line-height: 1.36; cursor: pointer;
+}
+.todo-main:active { background: var(--paper-lo); border-radius: 10px; }
+.checkbox {
+  position: relative; flex: 0 0 auto; width: 26px; height: 26px; margin-right: 10px;
+  border: 2.5px solid var(--oak); border-radius: 8px; background: var(--paper);
+}
+.todo-item.done .checkbox { background: var(--accent); border-color: var(--accent); }
+.todo-item.done .checkbox::after {
+  content: ""; position: absolute; left: 5px; top: 1px; width: 9px; height: 15px;
+  border: solid var(--accent-ink); border-width: 0 3px 3px 0;
+  -webkit-transform: rotate(42deg); transform: rotate(42deg);
+}
+.todo-text { flex: 1 1 auto; min-width: 0; word-break: keep-all; overflow-wrap: break-word; }
+.todo-item.done .todo-text { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--accent); }
+.todo-item.done .todo-main { padding-right: 46px; }
+.stamp {
+  display: none; position: absolute; right: 46px; top: 50%; margin-top: -22px;
+  width: 44px; height: 44px; padding-top: 10px;
+  border: 2px solid var(--accent); border-radius: 50%;
+  color: var(--accent); font-family: Gaegu, Jua, sans-serif; font-weight: 700; font-size: 15px; line-height: 1.05; text-align: center;
+  -webkit-transform: rotate(-11deg); transform: rotate(-11deg); opacity: 0.88; pointer-events: none;
+}
+.todo-item.done .stamp { display: block; }
+.todo-item.done.just .stamp { -webkit-animation: stampIn 0.28s ease-out; animation: stampIn 0.28s ease-out; }
+@-webkit-keyframes stampIn { 0% { -webkit-transform: rotate(-11deg) scale(1.9); opacity: 0; } 100% { -webkit-transform: rotate(-11deg) scale(1); opacity: 0.88; } }
+@keyframes stampIn { 0% { transform: rotate(-11deg) scale(1.9); opacity: 0; } 100% { transform: rotate(-11deg) scale(1); opacity: 0.88; } }
+.empty-note { padding: 10px 2px; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- 하단 ---------- */
+.foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  margin: 10px 4px 2px;
+  font-size: 12.5px; line-height: 1.5; color: var(--ink-soft);
+}
+.col-left { display: flex; flex-direction: column; min-width: 0; }
+.col-left > .panel + .panel { margin-top: 14px; }
+.foot-msg { color: var(--accent); margin: 0 0 0 8px; }
+.foot-info { margin-left: 8px; }
+
+/* ---------- 넓은 화면 ---------- */
+@media (min-width: 660px) {
+  .top { grid-template-columns: auto minmax(0, 1fr); }
+  .air-box { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .air-box .attr { margin-left: auto; }
+  .board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "left sched" "left todo";
+  }
+  .col-left { grid-area: left; }
+  .sched { grid-area: sched; }
+  .todo { grid-area: todo; }
+}
+
+/* 아이패드 가로(1024px 안팎): 좌측에 앨범+알림장, 가운데 일정, 우측 할 일 세 열 */
+@media (min-width: 900px) {
+  .top { grid-template-columns: auto minmax(0, 1fr) auto; grid-gap: 4px 14px; margin: 0 2px 10px; }
+  .air-box { grid-column: auto; display: block; text-align: right; }
+  .air-chips { justify-content: flex-end; }
+  .clock { font-size: 44px; }
+  .w-temp { font-size: 40px; }
+  .board {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.86fr) minmax(0, 0.94fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "left sched todo";
+    align-items: stretch;
+    align-content: stretch;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  .col-left { min-height: 0; }
+  .col-left > .panel + .panel { margin-top: 12px; }
+  .panel { display: flex; flex-direction: column; min-height: 0; }
+  .panel-head, .add-toggle, .add-form, .notice-tools { flex: 0 0 auto; }
+  .notice { flex: 0 0 auto; }
+  .sched-list, .todo-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .photo-area { padding-top: 64%; }
+}
+
+/* 아이패드 사파리 가로 뷰포트(1024×660 ~ 1024×768, 큰 아이패드 가로 포함): 스크롤 없이 한 화면에 */
+@media (min-width: 900px) and (max-height: 900px) {
+  html { height: 100%; }
+  body {
+    min-height: 100%; height: 100%; max-height: 100%;
+    padding: 5px 6px 5px;
+    padding-bottom: calc(5px + constant(safe-area-inset-bottom));
+    padding-bottom: calc(5px + env(safe-area-inset-bottom));
+  }
+  .mat { height: 100%; min-height: 0; padding: 7px 10px 5px; border-radius: 16px; }
+  .top { margin: 0 2px 6px; grid-gap: 2px 12px; }
+  .date-line { font-size: 13px; }
+  .clock { font-size: 38px; }
+  .clock .sec { font-size: 16px; }
+  .weather-box { display: flex; flex-wrap: wrap; align-items: center; }
+  .w-now { flex: 0 0 100%; }
+  .w-icon { font-size: 30px; margin-right: 6px; }
+  .w-temp { font-size: 35px; margin-right: 8px; }
+  .w-cond { font-size: 14px; }
+  .w-sub { font-size: 12px; }
+  .w-snow { margin: 2px 8px 0 0; padding: 2px 8px; font-size: 12.5px; }
+  .w-hours { flex: 1 1 auto; margin: 2px -3px 0; }
+  .h-chip { margin: 1px 3px; padding: 1px 6px; font-size: 12px; }
+  .air-chip { padding: 2px 8px; font-size: 12px; }
+  .air-station { margin: 2px 3px 1px; font-size: 11.5px; }
+  .attr { font-size: 11.5px; }
+  .board { grid-gap: 12px 11px; }
+  .album { flex: 1 1 auto; }
+  .polaroid { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .photo-area { flex: 1 1 auto; min-height: 0; }
+  .caption, .album-controls, .thumbs, .album-add { flex: 0 0 auto; }
+  .panel { padding: 8px 12px 6px; }
+  .panel-head { margin-bottom: 0; }
+  .panel h2 { font-size: 18.5px; line-height: 1.15; }
+  .panel-note { font-size: 13px; }
+  .polaroid { margin: 2px 4px 0; padding: 4px 8px 0; }
+  .photo-area { padding-top: 52%; }
+  .caption {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    overflow: hidden; min-height: 32px; max-height: 46px; padding: 4px 4px 0;
+    font-size: 19px; line-height: 1.1; text-align: center;
+  }
+  .album-controls { margin: 2px 0 0; }
+  .thumbs { padding: 2px 2px 1px; }
+  .thumb { width: 54px; height: 44px; margin-right: 6px; }
+  .album-add { margin-top: 0; }
+  .album-msg {
+    position: absolute; left: 10px; right: 10px; bottom: 4px; margin: 0; padding: 3px 8px;
+    background: var(--paper); border: 1px solid var(--edge); border-radius: 8px;
+  }
+  .album-msg:empty { display: none; }
+  .sched-item { padding: 5px 0; }
+  .sched-md { font-size: 15.5px; }
+  .sched-text { font-size: 14.5px; }
+  .todo-main { min-height: 44px; padding: 4px 2px; font-size: 15px; }
+  .add-toggle { height: 44px; margin-top: 6px; font-size: 15px; }
+  .notice { padding: 6px 11px 6px; }
+  .notice-text { font-size: 16.5px; margin-top: 0; }
+  .foot { margin: 2px 4px 0; font-size: 11.5px; }
+}
+
+/* ---------- 동기화 상태 · ⚙️ 동기화 설정 버튼 ---------- */
+.foot-right { display: flex; align-items: center; justify-content: flex-end; }
+.sync-state { margin-right: 6px; color: var(--ink-soft); white-space: nowrap; }
+.sync-state.is-error { color: var(--accent); font-weight: 700; }
+.sync-btn {
+  height: 32px; margin: 0; padding: 0 10px;
+  border: 1.5px solid var(--edge); border-radius: 10px;
+  background: var(--paper-lo); color: var(--ink);
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-size: 12px; line-height: 1; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 1px 0 var(--edge);
+}
+.sync-btn:active { -webkit-transform: translateY(1px); transform: translateY(1px); box-shadow: none; }
+
+/* ---------- 동기화 설정 창 ---------- */
+.sync-modal {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px; background: rgba(30, 20, 12, 0.62);
+}
+.sync-card {
+  width: 100%; max-width: 540px; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px 18px 14px;
+  background: var(--paper); color: var(--ink);
+  border: 2px solid var(--wood); border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-size: 14px; line-height: 1.55; text-align: left;
+}
+.sync-card h3 {
+  margin: 0 0 6px; font-family: Jua, "Noto Sans KR", sans-serif; font-weight: normal;
+  font-size: 22px; line-height: 1.2; color: var(--ink);
+}
+.sync-desc { margin: 0 0 8px; font-size: 13.5px; color: var(--ink-soft); }
+.sync-steps { margin: 0 0 10px; padding-left: 20px; font-size: 13px; color: var(--ink-soft); }
+.sync-steps li { margin-bottom: 3px; }
+.sync-steps b { color: var(--ink); }
+.sync-steps code {
+  padding: 0 4px; border: 1px solid var(--edge); border-radius: 5px;
+  background: var(--paper-lo); font-family: Menlo, Consolas, monospace; font-size: 12px; color: var(--ink);
+}
+.sync-card a { color: var(--oak); text-decoration: underline; }
+.token-input { display: block; width: 100%; margin: 4px 0 6px; }
+.sync-modal-msg { min-height: 20px; margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); }
+.sync-modal-msg.is-warn { color: var(--accent); font-weight: 700; }
+.sync-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.sync-actions .btn { margin: 4px 0 0 6px; }
+.sync-actions .spacer { flex: 1 1 auto; }
+.sync-actions .btn.ghost { background: var(--paper-lo); border-color: var(--edge); color: var(--ink); box-shadow: 0 2px 0 var(--edge); }
+.sync-actions .btn.danger { background: transparent; border-color: var(--accent); color: var(--accent); box-shadow: none; }
+
+@media (max-width: 400px) {
+  .clock { font-size: 40px; }
+  .w-temp { font-size: 36px; }
+  .w-icon { font-size: 34px; }
+}
+</style>
+</head>
+<body>
+<div class="mat">
+
+  <header class="top">
+    <div class="clock-box">
+      <div class="date-line" id="dateLine">&nbsp;</div>
+      <div class="clock"><span id="clockHM">--:--</span><span class="sec" id="clockSec">:--</span></div>
+    </div>
+
+    <div class="weather-box" aria-label="서울 날씨">
+      <div class="w-now">
+        <span class="w-icon" id="wIcon" aria-hidden="true">🌡️</span>
+        <span class="w-temp" id="wTemp">--°</span>
+        <div class="w-meta">
+          <div class="w-cond" id="wCond">서울 날씨를 불러오는 중…</div>
+          <div class="w-sub" id="wSub"></div>
+        </div>
+        <button type="button" class="w-refresh" id="refreshBtn" aria-label="날씨 새로고침">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.35-5.65" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="w-snow" id="wSnow" hidden></div>
+      <div class="w-hours" id="wHours"></div>
+    </div>
+
+    <div class="air-box" aria-label="미세먼지">
+      <div class="air-chips" id="airChips"></div>
+      <div class="air-station" id="airStation"></div>
+      <div class="attr" id="attrTop">
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span> · </span><a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener noreferrer">Open-Meteo Air Quality</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="board">
+
+    <div class="col-left">
+      <section class="panel album" aria-label="우리 집 앨범">
+        <div class="panel-head">
+          <h2>우리 집 앨범</h2>
+          <span class="album-count" id="albumCount">1 / 2</span>
+        </div>
+
+        <div class="polaroid">
+          <div class="photo-area">
+            <div class="photo-frame" id="photoFrame"></div>
+            <button type="button" class="photo-del" id="photoDel" aria-label="이 사진 지우기" hidden>×</button>
+            <div class="photo-confirm" id="photoConfirm" hidden>
+              <span class="confirm-text">이 사진을 지울까요?</span>
+              <button type="button" class="btn tiny" id="photoDelYes">지우기</button>
+              <button type="button" class="btn tiny on-dark" id="photoDelNo">취소</button>
+            </div>
+          </div>
+          <div class="caption" id="caption"></div>
+        </div>
+
+        <div class="album-controls" id="albumControls">
+          <button type="button" class="ctrl" id="prevBtn" aria-label="이전 사진">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="ctrl play" id="playBtn" aria-label="일시정지">
+            <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>
+            <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2l11 6.8-11 6.8z" fill="currentColor"/></svg>
+          </button>
+          <button type="button" class="ctrl" id="nextBtn" aria-label="다음 사진">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="thumbs" id="thumbs"></div>
+
+        <div class="album-add" id="albumAdd">
+          <input type="text" class="paper-input caption-input" id="captionInput" maxlength="60" placeholder="사진 설명 (선택)" autocomplete="off" aria-label="사진 설명">
+          <button type="button" class="btn add-btn" id="addPhotoBtn">+ 사진 추가</button>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        </div>
+        <p class="album-msg" id="albumMsg" role="status"></p>
+      </section>
+
+      <section class="panel notice" aria-label="오늘의 알림장">
+        <div class="panel-head">
+          <h2>오늘의 알림장</h2>
+          <span class="notice-tools">
+            <span class="notice-msg" id="noticeMsg" role="status"></span>
+            <button type="button" class="btn tiny notice-save" id="noticeSave" aria-label="오늘의 알림장 저장">저장</button>
+          </span>
+        </div>
+        <textarea class="notice-text" id="noticeText" rows="3" maxlength="400" placeholder="오늘 가족에게 남길 알림을 적어 주세요" aria-label="오늘의 알림장 내용" spellcheck="false"></textarea>
+      </section>
+    </div>
+
+    <section class="panel sched" aria-label="이번 주 일정">
+      <div class="panel-head">
+        <h2>이번 주 일정</h2>
+        <span class="panel-note" id="weekNote">12/27 ~ 1/2</span>
+      </div>
+      <ul class="sched-list" id="schedList"></ul>
+      <button type="button" class="add-toggle" id="schedToggle">+ 일정 추가</button>
+      <form class="add-form" id="schedForm" hidden>
+        <p class="form-msg" id="schedFormMsg"></p>
+        <input type="text" class="paper-input date-input" id="schedDate" maxlength="10" placeholder="12/29" autocomplete="off" aria-label="날짜 (월/일)">
+        <input type="text" class="paper-input" id="schedText" maxlength="80" placeholder="일정 내용" autocomplete="off" aria-label="일정 내용">
+        <button type="submit" class="btn">추가</button>
+      </form>
+    </section>
+
+    <section class="panel todo" aria-label="우리 집 할 일">
+      <div class="panel-head">
+        <h2>우리 집 할 일</h2>
+        <span class="panel-note" id="todoCount"></span>
+      </div>
+      <ul class="todo-list" id="todoList"></ul>
+      <button type="button" class="add-toggle" id="todoToggle">+ 할 일 추가</button>
+      <form class="add-form" id="todoForm" hidden>
+        <p class="form-msg" id="todoFormMsg"></p>
+        <input type="text" class="paper-input" id="todoInput" maxlength="80" placeholder="할 일을 적어 주세요" autocomplete="off" aria-label="할 일">
+        <button type="submit" class="btn">추가</button>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div class="foot-attr" id="attrFoot">
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span> · </span><a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener noreferrer">Open-Meteo Air Quality</a>
+    </div>
+    <div>
+      <span class="foot-msg" id="footMsg"></span>
+      <span class="foot-info" id="weatherAge"></span>
+    </div>
+    <div class="foot-right">
+      <span class="sync-state" id="syncState"></span>
+      <button type="button" class="sync-btn" id="syncBtn" aria-label="동기화 설정">⚙️ 동기화 설정</button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ⚙️ 동기화 설정 창: GitHub 토큰(Fine-grained PAT)을 이 기기 브라우저에만 저장한다 -->
+<div class="sync-modal" id="syncModal" hidden>
+  <div class="sync-card" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <h3 id="syncTitle">⚙️ 동기화 설정</h3>
+    <p class="sync-desc">아이폰에서 보드를 직접 고치려면 GitHub 토큰을 한 번만 넣어 주세요. 토큰은 이 기기 브라우저에만 저장되고, 토큰이 없는 기기(식탁 위 아이패드)는 보기 전용으로 1분마다 최신 내용을 받아 보여 줘요.</p>
+    <ol class="sync-steps">
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Fine-grained token 만들기</a> (GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens)</li>
+      <li>Repository access: <b>Only select repositories</b> → <code>Family-board-</code> 선택</li>
+      <li>Repository permissions → <b>Contents: Read and write</b> 로 바꾸고 Generate token</li>
+      <li>만든 토큰(<code>github_pat_…</code>)을 복사해 아래에 붙여넣기</li>
+    </ol>
+    <input type="password" class="paper-input token-input" id="tokenInput" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="GitHub 토큰">
+    <p class="sync-modal-msg" id="syncModalMsg" role="status"></p>
+    <div class="sync-actions">
+      <button type="button" class="btn tiny danger" id="syncClear">토큰 지우기</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn tiny ghost" id="syncClose">닫기</button>
+      <button type="button" class="btn tiny" id="syncSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 기본 폴라로이드 그림 두 장 (사진이 없을 때만 보여요) -->
+<div id="placeholderSvgs" hidden>
+  <svg id="ph-home" viewBox="0 0 400 290" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="400" height="290" fill="#f7e3c4"/>
+    <rect x="0" y="196" width="400" height="94" fill="#b97b47"/>
+    <rect x="0" y="196" width="400" height="9" fill="#d39a63"/>
+    <rect x="0" y="205" width="400" height="42" fill="#f1e1c5"/>
+    <rect x="42" y="30" width="136" height="116" rx="5" fill="#fdeccb" stroke="#b97b47" stroke-width="7"/>
+    <line x1="110" y1="30" x2="110" y2="146" stroke="#b97b47" stroke-width="5"/>
+    <line x1="42" y1="88" x2="178" y2="88" stroke="#b97b47" stroke-width="5"/>
+    <circle cx="146" cy="60" r="15" fill="#f5b04a"/>
+    <path d="M56 132 q12 -12 24 0 q12 -10 24 0" stroke="#e9c58f" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <line x1="290" y1="0" x2="290" y2="46" stroke="#8a5a36" stroke-width="3"/>
+    <circle cx="290" cy="86" r="26" fill="#f6c26b" opacity="0.35"/>
+    <path d="M262 68 Q290 36 318 68 Z" fill="#d9824a"/>
+    <ellipse cx="290" cy="68" rx="28" ry="6" fill="#f6c26b"/>
+    <path d="M124 218 Q124 258 160 258 Q196 258 196 218 Z" fill="#fbf3e2" stroke="#b0431f" stroke-width="3"/>
+    <path d="M134 208 Q140 198 132 188" fill="none" stroke="#fff8ec" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+    <path d="M154 210 Q160 196 150 184" fill="none" stroke="#fff8ec" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+    <ellipse cx="246" cy="244" rx="34" ry="10" fill="#fbf3e2" stroke="#d9c3a0" stroke-width="2"/>
+    <circle cx="236" cy="233" r="11" fill="#f08a3c"/>
+    <circle cx="256" cy="235" r="11" fill="#f39a4a"/>
+    <path d="M236 223 q3 -5 7 -4" stroke="#5f8a55" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="304" y="222" width="28" height="26" rx="5" fill="#e98a5c"/>
+    <rect x="340" y="228" width="22" height="20" rx="5" fill="#7fa58a"/>
+    <rect x="356" y="198" width="28" height="24" rx="4" fill="#d9824a"/>
+    <path d="M370 198 Q356 172 368 156 Q382 174 370 198 Z" fill="#6f9468"/>
+    <path d="M370 198 Q388 178 394 170 Q392 190 370 198 Z" fill="#86ab7e"/>
+    <path d="M370 198 Q352 184 346 174 Q362 178 370 198 Z" fill="#7fa277"/>
+  </svg>
+  <svg id="ph-add" viewBox="0 0 400 290" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="400" height="290" fill="#f3d9b8"/>
+    <circle cx="64" cy="56" r="40" fill="#f8e8cf"/>
+    <circle cx="346" cy="248" r="58" fill="#edc9a0"/>
+    <circle cx="350" cy="52" r="16" fill="#f8e8cf"/>
+    <g transform="rotate(-7 152 150)">
+      <rect x="70" y="70" width="150" height="170" rx="4" fill="#fffaf0" stroke="#e2d2b7" stroke-width="3"/>
+      <rect x="82" y="82" width="126" height="106" fill="#eed7b8"/>
+      <circle cx="176" cy="108" r="13" fill="#f2b24c"/>
+      <path d="M82 188 L128 136 L158 170 L178 150 L208 188 Z" fill="#c99a6b"/>
+    </g>
+    <g transform="rotate(5 262 152)">
+      <rect x="186" y="78" width="152" height="172" rx="4" fill="#fffaf0" stroke="#e2d2b7" stroke-width="3"/>
+      <rect x="198" y="90" width="128" height="108" fill="#f6e3c8"/>
+      <circle cx="236" cy="130" r="11" fill="#a06a44"/>
+      <path d="M220 172 q0 -26 16 -26 q16 0 16 26 z" fill="#a06a44"/>
+      <circle cx="268" cy="128" r="10" fill="#c8572e"/>
+      <path d="M254 172 q0 -24 14 -24 q14 0 14 24 z" fill="#c8572e"/>
+      <circle cx="296" cy="146" r="7" fill="#e0a86a"/>
+      <path d="M287 172 q0 -16 9 -16 q9 0 9 16 z" fill="#e0a86a"/>
+      <path d="M226 198 q40 -10 80 0" stroke="#d9c4a4" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <circle cx="322" cy="68" r="27" fill="#b0431f"/>
+    <path d="M310 68 H334 M322 56 V80" stroke="#fff7ea" stroke-width="7" stroke-linecap="round"/>
+    <path d="M56 214 c-7 -11 -22 -4 -13 7 l13 13 l13 -13 c9 -11 -6 -18 -13 -7 z" fill="#e0714a"/>
+    <path d="M354 190 c-4 -7 -15 -3 -9 5 l9 9 l9 -9 c6 -8 -5 -12 -9 -5 z" fill="#d9824a"/>
+  </svg>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 작은 도우미 ================= */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function trim(s) { return String(s === undefined || s === null ? '' : s).replace(/^\s+|\s+$/g, ''); }
+  function toArray(list) {
+    var out = [];
+    if (!list) return out;
+    for (var i = 0; i < list.length; i++) out.push(list[i]);
+    return out;
+  }
+
+
+  /* ================= 저장 형식 · GitHub Pages 설정 =================
+     보드 내용은 저장소의 board-data.json 하나에 담는다.
+     { version, updated_at, notice, schedules[{id,date,day,text,order}],
+       todos[{id,text,done,order}], photos[{id,caption,data_url,created_at}] }
+     - 페이지를 열 때와 60초마다 ./board-data.json?t=<시각>을 다시 읽어 최신 내용을 반영한다.
+     - ⚙️ 동기화 설정에 GitHub 토큰(Fine-grained PAT)을 넣어 둔 기기에서는 편집할 때마다
+       GitHub Contents API로 board-data.json을 PUT 해서 모든 기기에 반영한다.
+     - 토큰이 없는 기기(식탁 위 아이패드)는 보기 전용으로 1분마다 최신 내용을 받아 보여 준다. */
+  var REPO_OWNER = 'JiwonLee-haru';
+  var REPO_NAME = 'Family-board-';
+  var REPO_BRANCH = 'main';
+  var BOARD_PATH = 'board-data.json';
+  var GITHUB_API = 'https://api.github.com/repos/' + REPO_OWNER + '/' + REPO_NAME + '/contents/' + BOARD_PATH;
+  var TOKEN_KEY = 'board.gh.token';
+  var CACHE_KEY = 'board.cache.v1';
+  var DIRTY_KEY = 'board.dirty.v1';
+  var POLL_MS = 60 * 1000;
+  var WEATHER_REFRESH_MS = 30 * 60 * 1000;
+  var PHOTO_MAX = 5;
+
+  /* 실시간 서울 날씨·미세먼지: Open-Meteo (무료, API 키 없음, CORS 지원) */
+  var WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=2';
+  var AIR_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=37.5665&longitude=126.9780&current=pm10,pm2_5&timezone=Asia%2FSeoul';
+  var WEATHER_ATTR = '[Open-Meteo](https://open-meteo.com/)';
+  var AIR_ATTR = '[Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api)';
+
+  var NOTICE_DEFAULT = '• 오늘 오후 눈 예보, 외출 시 우산 챙기기\n• 아침·저녁 어깨 약 챙겨 먹기';
+  var DEFAULT_BOARD = {
+    version: 1,
+    updated_at: '',
+    notice: NOTICE_DEFAULT,
+    schedules: [
+      { id: 'sun', date: '12/27', day: '일', text: '서울상상나라 나들이 · 눈 소식', order: 10 },
+      { id: 'mon', date: '12/28', day: '월', text: '아이포터 출석체크', order: 20 },
+      { id: 'thu', date: '12/31', day: '목', text: '연말 건강검진·스케일링 마감', order: 30 },
+      { id: 'fri', date: '1/1', day: '금', text: '새해 첫날', order: 40 }
+    ],
+    todos: [
+      { id: 'med', text: '아침·저녁 어깨 약 복용', done: false, order: 10 },
+      { id: 'checkup', text: '연말 건강검진·스케일링 예약', done: false, order: 20 },
+      { id: 'sticker', text: '솜선배 라인 스티커 업로드 & 페이팔 인증', done: false, order: 30 },
+      { id: 'haru', text: 'HARU TIMES 인쇄하기', done: false, order: 40 },
+      { id: 'travel', text: '2월 말 여행지 고르기', done: false, order: 50 }
+    ],
+    photos: []
+  };
+
+  function lsGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function lsSet(key, value) { try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; } }
+  function lsRemove(key) { try { window.localStorage.removeItem(key); return true; } catch (e) { return false; } }
+  function isArrayObj(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
+  function toStr(v) { return (v === null || v === undefined) ? '' : String(v); }
+  function numOr(v, fallback) {
+    if (v === null || v === undefined || v === '') return fallback;
+    var n = Number(v);
+    return isNaN(n) ? fallback : n;
+  }
+  function sortByOrder(list) {
+    list.sort(function (a, b) {
+      if (a.order !== b.order) return a.order - b.order;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    return list;
+  }
+  /* board-data.json(또는 캐시)을 화면에서 믿고 쓸 수 있는 모양으로 다듬는다 */
+  function normalizeBoard(raw) {
+    var out = { version: 1, updated_at: '', notice: NOTICE_DEFAULT, schedules: [], todos: [], photos: [] };
+    if (!raw || typeof raw !== 'object') return out;
+    out.updated_at = toStr(raw.updated_at);
+    if (typeof raw.notice === 'string') out.notice = raw.notice;
+    var i, v, text, date, day;
+    if (isArrayObj(raw.schedules)) {
+      for (i = 0; i < raw.schedules.length; i++) {
+        v = raw.schedules[i];
+        if (!v || typeof v !== 'object') continue;
+        text = trim(v.text);
+        if (!text) continue;
+        date = normalizeShort(v.date) || toStr(v.date);
+        day = toStr(v.day) || dayOfShortDate(date) || '';
+        out.schedules.push({ id: toStr(v.id) || ('s' + i), date: date, day: day, text: text.slice(0, 80), order: numOr(v.order, 9000000000000000) });
+      }
+    }
+    if (isArrayObj(raw.todos)) {
+      for (i = 0; i < raw.todos.length; i++) {
+        v = raw.todos[i];
+        if (!v || typeof v !== 'object') continue;
+        text = trim(v.text);
+        if (!text) continue;
+        out.todos.push({ id: toStr(v.id) || ('t' + i), text: text.slice(0, 80), done: !!v.done, order: numOr(v.order, 9000000000000000) });
+      }
+    }
+    if (isArrayObj(raw.photos)) {
+      for (i = 0; i < raw.photos.length && out.photos.length < PHOTO_MAX; i++) {
+        v = raw.photos[i];
+        if (!v || typeof v !== 'object') continue;
+        if (typeof v.data_url !== 'string' || v.data_url.indexOf('data:image/') !== 0) continue;
+        out.photos.push({ id: toStr(v.id) || ('p' + i), caption: typeof v.caption === 'string' ? v.caption : '', data_url: v.data_url, created_at: toStr(v.created_at) });
+      }
+    }
+    sortByOrder(out.schedules);
+    sortByOrder(out.todos);
+    return out;
+  }
+  /* 화면에 보이는 내용이 같은지 견줄 때 쓰는 지문 (updated_at은 빼고) */
+  function contentSig(board) {
+    return JSON.stringify({ notice: board.notice, schedules: board.schedules, todos: board.todos, photos: board.photos });
+  }
+  function readCache() {
+    var raw = lsGet(CACHE_KEY);
+    if (!raw) return null;
+    try { return normalizeBoard(JSON.parse(raw)); } catch (e) { return null; }
+  }
+  function writeCache(board) {
+    try { lsSet(CACHE_KEY, JSON.stringify(board)); } catch (e) {}
+  }
+
+  /* ================= 날짜 도우미 ================= */
+  var WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  function dayKeyOf(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function normalizeShort(s) {
+    if (typeof s !== 'string') return '';
+    var m = /^(\d{1,2})\s*[\/\.\-]\s*(\d{1,2})$/.exec(trim(s));
+    if (!m) return '';
+    return parseInt(m[1], 10) + '/' + parseInt(m[2], 10);
+  }
+  function probeDate(mo, da) {
+    if (!(mo >= 1 && mo <= 12 && da >= 1 && da <= 31)) return null;
+    var now = new Date();
+    var y = now.getFullYear();
+    var probe = new Date(y, mo - 1, da);
+    if (probe.getMonth() !== mo - 1 || probe.getDate() !== da) return null;
+    // 한 달 넘게 지난 날짜는 내년으로 읽는다 (예: 12월에 적은 1/3)
+    if (probe.getTime() < now.getTime() - 30 * 24 * 3600 * 1000) probe = new Date(y + 1, mo - 1, da);
+    return probe;
+  }
+  function dayOfShortDate(s) {
+    var n = normalizeShort(s);
+    if (!n) return '';
+    var p = n.split('/');
+    var d = probeDate(parseInt(p[0], 10), parseInt(p[1], 10));
+    return d ? WEEK_KO[d.getDay()] : '';
+  }
+  function parseShortDate(input) {
+    var n = normalizeShort(input);
+    if (!n) return null;
+    var p = n.split('/');
+    var mo = parseInt(p[0], 10), da = parseInt(p[1], 10);
+    var d = probeDate(mo, da);
+    if (!d) return null;
+    return { date: mo + '/' + da, day: WEEK_KO[d.getDay()] };
+  }
+  function weekRangeLabel(d) {
+    var start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
+    var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    return (start.getMonth() + 1) + '/' + start.getDate() + ' ~ ' + (end.getMonth() + 1) + '/' + end.getDate();
+  }
+
+  /* ================= 화면 상태 ================= */
+  var state = {
+    weather: null,
+    weatherError: null,
+    weatherFetchedAt: 0,
+    refreshing: false,
+    uploading: false,
+    /* 동기화 */
+    token: '',
+    canEdit: false,
+    board: null,
+    boardSig: '',
+    boardUpdatedAt: 0,
+    dirtyLocal: false,
+    syncing: false,
+    syncState: '',
+    lastSavedAt: null,
+    lastBoardFetch: 0,
+    /* 앨범 */
+    photos: [],
+    slides: [],
+    index: 0,
+    playing: true,
+    timer: null,
+    photoConfirm: false,
+    /* 목록 */
+    schedule: [],
+    todos: [],
+    pendingDelete: null,
+    justDone: null
+  };
+  var PLACEHOLDERS = [
+    { placeholder: true, key: 'home', caption: '우리 집 식탁 앨범' },
+    { placeholder: true, key: 'add', caption: '함께 찍은 사진을 올려 보세요' }
+  ];
+
+  /* ================= 메시지 ================= */
+  var albumMsgTimer = null, footMsgTimer = null;
+  function showAlbumMsg(text, ms) {
+    $('albumMsg').textContent = text || '';
+    if (albumMsgTimer) { clearTimeout(albumMsgTimer); albumMsgTimer = null; }
+    if (text && ms) {
+      albumMsgTimer = setTimeout(function () { $('albumMsg').textContent = ''; albumMsgTimer = null; }, ms);
+    }
+  }
+  function showFootMsg(text, ms) {
+    $('footMsg').textContent = text || '';
+    if (footMsgTimer) { clearTimeout(footMsgTimer); footMsgTimer = null; }
+    if (text && ms) {
+      footMsgTimer = setTimeout(function () { $('footMsg').textContent = ''; footMsgTimer = null; }, ms);
+    }
+  }
+
+  /* ================= 시계 ================= */
+  var lastDayKey = '';
+  function tickClock() {
+    var d = new Date();
+    $('clockHM').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    $('clockSec').textContent = ':' + pad2(d.getSeconds());
+    var key = dayKeyOf(d);
+    if (key !== lastDayKey) {
+      lastDayKey = key;
+      $('dateLine').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEK_KO[d.getDay()] + '요일';
+      var wn = $('weekNote');
+      if (wn) wn.textContent = weekRangeLabel(d);
+      if (state.schedule.length) renderSchedule();
+    }
+  }
+
+
+  /* ================= 날씨 ================= */
+  var COND_MAP = {
+    'Clear': { ko: '맑음', icon: '☀️' },
+    'Mostly Clear': { ko: '대체로 맑음', icon: '🌤️' },
+    'Partly Cloudy': { ko: '구름 조금', icon: '⛅' },
+    'Mostly Cloudy': { ko: '대체로 흐림', icon: '🌥️' },
+    'Cloudy': { ko: '흐림', icon: '☁️' },
+    'Snow': { ko: '눈', icon: '❄️' },
+    'Flurries': { ko: '눈발', icon: '🌨️' },
+    'Rain': { ko: '비', icon: '🌧️' },
+    'Drizzle': { ko: '이슬비', icon: '🌦️' },
+    'Showers': { ko: '소나기', icon: '🌦️' },
+    'Sleet': { ko: '진눈깨비', icon: '🌨️' },
+    'Freezing Rain': { ko: '어는 비', icon: '🌧️' },
+    'Wintry Mix': { ko: '눈·비 섞임', icon: '🌨️' },
+    'Thunderstorm': { ko: '뇌우', icon: '⛈️' },
+    'Windy': { ko: '바람', icon: '💨' },
+    'Foggy': { ko: '안개', icon: '🌫️' },
+    'Haze': { ko: '연무', icon: '🌫️' }
+  };
+  function isSnowCond(c) { return /snow|flurr|sleet|freezing|wintry/i.test(c || ''); }
+  function isRainCond(c) { return /rain|drizzle|shower|thunder/i.test(c || ''); }
+  function condInfo(c, hour) {
+    var key = typeof c === 'string' ? c : '';
+    var info = COND_MAP[key];
+    if (!info) {
+      if (isSnowCond(key)) info = COND_MAP['Snow'];
+      else if (isRainCond(key)) info = COND_MAP['Rain'];
+      else if (/cloud|overcast/i.test(key)) info = COND_MAP['Cloudy'];
+      else if (/clear|sun/i.test(key)) info = COND_MAP['Clear'];
+      else info = { ko: key || '날씨', icon: '🌡️' };
+    }
+    if (hour !== undefined && hour >= 0 && (hour < 7 || hour >= 17) && (key === 'Clear' || key === 'Mostly Clear')) {
+      return { ko: info.ko, icon: '🌙' };
+    }
+    return info;
+  }
+  function tempText(v) {
+    if (v === null || v === undefined || isNaN(Number(v))) return '--°';
+    return Math.round(Number(v)) + '°';
+  }
+  function dirKo(d) {
+    var map = { N: '북', NNE: '북북동', NE: '북동', ENE: '동북동', E: '동', ESE: '동남동', SE: '남동', SSE: '남남동', S: '남', SSW: '남남서', SW: '남서', WSW: '서남서', W: '서', WNW: '서북서', NW: '북서', NNW: '북북서' };
+    return map[d] || d || '';
+  }
+  function hourOf(iso) {
+    var m = /T(\d{2}):/.exec(iso || '');
+    return m ? parseInt(m[1], 10) : -1;
+  }
+  function hourLabel12(h) {
+    if (h === 0) return '자정';
+    if (h < 12) return '오전 ' + h + '시';
+    if (h === 12) return '낮 12시';
+    return '오후 ' + (h - 12) + '시';
+  }
+  function hourRangeLabel(h1, h2) {
+    var p1 = h1 < 12 ? '오전' : (h1 === 12 ? '낮' : '오후');
+    var p2 = h2 < 12 ? '오전' : (h2 === 12 ? '낮' : '오후');
+    if (p1 === p2) {
+      var a = h1 > 12 ? h1 - 12 : h1;
+      var b = h2 > 12 ? h2 - 12 : h2;
+      if (h1 === h2) return p1 + ' ' + a + '시';
+      return p1 + ' ' + a + '~' + b + '시';
+    }
+    return hourLabel12(h1) + '~' + hourLabel12(h2);
+  }
+  function precipSummary(hours) {
+    if (!hours || !hours.length) return null;
+    var start = -1, end = -1, maxChance = 0, kind = '';
+    for (var i = 0; i < hours.length; i++) {
+      var h = hours[i];
+      var snow = isSnowCond(h.condition), rain = isRainCond(h.condition);
+      var chance = h.precipitation_chance;
+      var enough = (chance === null || chance === undefined) ? false : chance >= 15;
+      var active = (snow || rain) && enough;
+      if (active && start === -1) {
+        start = i; end = i; kind = snow ? 'snow' : 'rain'; maxChance = chance;
+      } else if (active && start !== -1 && end === i - 1) {
+        end = i;
+        if (!kind && snow) kind = 'snow';
+        if (chance > maxChance) maxChance = chance;
+      }
+    }
+    if (start === -1) return null;
+    var h1 = hourOf(hours[start].time), h2 = hourOf(hours[end].time);
+    if (h1 < 0 || h2 < 0) return null;
+    var word = kind === 'snow' ? '눈 소식 ❄️' : '비 소식 🌧️';
+    return hourRangeLabel(h1, h2) + ' ' + word + (maxChance ? ' · 최대 ' + maxChance + '%' : '');
+  }
+
+  function renderHours(hours) {
+    var box = $('wHours');
+    clear(box);
+    if (!hours) return;
+    var count = 0;
+    for (var i = 0; i < hours.length && count < 5; i++) {
+      var h = hours[i];
+      var hr = hourOf(h.time);
+      if (hr < 0) continue;
+      var info = condInfo(h.condition, hr);
+      var chip = el('span', 'h-chip');
+      chip.appendChild(el('span', 'h-time', hr + '시'));
+      chip.appendChild(el('span', 'h-ico', info.icon));
+      var ch = h.precipitation_chance;
+      var chText = (ch === null || ch === undefined) ? '–' : (ch + '%');
+      chip.appendChild(el('span', 'h-chance' + (ch >= 30 ? ' hi' : ''), chText));
+      box.appendChild(chip);
+      count++;
+    }
+  }
+  function gradeClass(g) {
+    if (g === '좋음') return 'g-good';
+    if (g === '보통') return 'g-fair';
+    if (g === '나쁨') return 'g-bad';
+    if (g === '매우나쁨') return 'g-worst';
+    return '';
+  }
+  function renderAir(aq) {
+    var box = $('airChips');
+    clear(box);
+    var stationEl = $('airStation');
+    if (!aq) { stationEl.textContent = ''; return; }
+    var items = [
+      { name: '미세먼지', d: aq.pm10 },
+      { name: '초미세먼지', d: aq.pm25 }
+    ];
+    var any = false;
+    for (var i = 0; i < items.length; i++) {
+      var d = items[i].d;
+      if (!d || d.value === null || d.value === undefined) continue;
+      any = true;
+      var grade = d.grade_1h || d.grade_24h || '';
+      var chip = el('span', 'air-chip ' + gradeClass(grade));
+      chip.appendChild(el('b', '', items[i].name));
+      chip.appendChild(el('span', 'grade', grade ? (' ' + grade) : ' 측정값 없음'));
+      chip.appendChild(el('span', 'val', ' ' + Math.round(Number(d.value))));
+      chip.title = items[i].name + ' ' + d.value + ' ' + (d.unit || 'µg/m³');
+      box.appendChild(chip);
+    }
+    if (!any) box.appendChild(el('span', 'air-chip', '미세먼지 정보를 불러오지 못했어요'));
+    var parts = [];
+    if (aq.station && aq.station.name) {
+      var dist = aq.station.distance_km;
+      parts.push(aq.station.name + ' 측정소' + (dist !== null && dist !== undefined ? ' (' + dist + 'km)' : ''));
+    }
+    if (aq.observed_at) {
+      var od = new Date(aq.observed_at);
+      if (!isNaN(od.getTime())) parts.push(pad2(od.getHours()) + ':' + pad2(od.getMinutes()) + ' 측정');
+    }
+    stationEl.textContent = parts.join(' · ');
+  }
+  /* 출처 문자열 "[글자](주소)"를 링크로 그린다. 글자에 &#xF8FF; 같은 엔티티가 들어 있다. */
+  function decodeEntities(s) {
+    return String(s)
+      .replace(/&#x([0-9a-fA-F]+);/g, function (m, hex) { return String.fromCharCode(parseInt(hex, 16)); })
+      .replace(/&#([0-9]+);/g, function (m, num) { return String.fromCharCode(parseInt(num, 10)); })
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  }
+  function makeAttrLink(md, fallbackLabel, fallbackHref) {
+    var label = fallbackLabel, href = fallbackHref;
+    var m = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(trim(md || ''));
+    if (m) { label = m[1]; href = m[2]; }
+    if (!/^https?:\/\//.test(href)) href = fallbackHref;
+    var a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = decodeEntities(label);
+    return a;
+  }
+
+  function fillAttr(box, wMd, aMd) {
+    clear(box);
+    box.appendChild(makeAttrLink(wMd, 'Open-Meteo', 'https://open-meteo.com/'));
+    box.appendChild(el('span', '', ' · '));
+    box.appendChild(makeAttrLink(aMd, 'Open-Meteo Air Quality', 'https://open-meteo.com/en/docs/air-quality-api'));
+  }
+  function renderAttribution() {
+    var w = state.weather;
+    var wMd = w && w.attribution ? w.attribution : '';
+    var aMd = w && w.air_quality && w.air_quality.attribution ? w.air_quality.attribution : '';
+    fillAttr($('attrTop'), wMd, aMd);
+    fillAttr($('attrFoot'), wMd, aMd);
+  }
+  function renderWeatherAge() {
+    var w = state.weather;
+    var txt = '';
+    if (w && w.fetched_at) {
+      var d = new Date(w.fetched_at);
+      if (!isNaN(d.getTime())) txt = '서울 날씨 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' 기준';
+    }
+    var aq = w && w.air_quality;
+    if (aq && aq.observed_at) {
+      var da = new Date(aq.observed_at);
+      if (!isNaN(da.getTime())) txt += (txt ? ' · ' : '') + '미세먼지 ' + pad2(da.getHours()) + ':' + pad2(da.getMinutes());
+    }
+    $('weatherAge').textContent = txt;
+  }
+  function renderWeather() {
+    var w = state.weather;
+    var icon = $('wIcon'), temp = $('wTemp'), cond = $('wCond'), sub = $('wSub'), snowEl = $('wSnow');
+    if (!w || !w.now) {
+      icon.textContent = '🌡️';
+      temp.textContent = '--°';
+      cond.textContent = state.weatherError || '서울 날씨를 불러오는 중…';
+      sub.textContent = '';
+      snowEl.hidden = true;
+      clear($('wHours'));
+      clear($('airChips'));
+      $('airStation').textContent = '';
+      renderAttribution();
+      renderWeatherAge();
+      return;
+    }
+    var now = w.now, today = w.today || {};
+    var info = condInfo(now.condition);
+    icon.textContent = info.icon;
+    temp.textContent = tempText(now.temperature_c);
+    var condText = info.ko;
+    if (now.feels_like_c !== null && now.feels_like_c !== undefined) condText += ' · 체감 ' + tempText(now.feels_like_c);
+    cond.textContent = condText;
+    var parts = [];
+    if (today.high_c !== null && today.high_c !== undefined) parts.push('최고 ' + tempText(today.high_c));
+    if (today.low_c !== null && today.low_c !== undefined) parts.push('최저 ' + tempText(today.low_c));
+    if (today.precipitation_chance !== null && today.precipitation_chance !== undefined) parts.push('강수 ' + today.precipitation_chance + '%');
+    if (now.humidity !== null && now.humidity !== undefined) parts.push('습도 ' + now.humidity + '%');
+    if (now.wind_kmh !== null && now.wind_kmh !== undefined) parts.push('바람 ' + now.wind_kmh + 'km/h' + (now.wind_direction ? ' ' + dirKo(now.wind_direction) : ''));
+    sub.textContent = parts.join(' · ');
+    var summary = precipSummary(w.hours);
+    if (summary) { snowEl.textContent = summary; snowEl.hidden = false; }
+    else { snowEl.hidden = true; snowEl.textContent = ''; }
+    renderHours(w.hours);
+    renderAir(w.air_quality);
+    renderAttribution();
+    renderWeatherAge();
+  }
+
+  /* ---- Open-Meteo 응답을 이 보드의 날씨 모양으로 바꾼다 ---- */
+  /* WMO 날씨 코드(weather_code) → 이 보드의 조건 이름 */
+  function wmoName(code) {
+    var c = Number(code);
+    if (code === null || code === undefined || isNaN(c)) return '';
+    if (c === 0) return 'Clear';
+    if (c === 1) return 'Mostly Clear';
+    if (c === 2) return 'Partly Cloudy';
+    if (c === 3) return 'Cloudy';
+    if (c === 45 || c === 48) return 'Foggy';
+    if (c >= 51 && c <= 55) return 'Drizzle';
+    if (c === 56 || c === 57) return 'Freezing Rain';
+    if (c >= 61 && c <= 65) return 'Rain';
+    if (c === 66 || c === 67) return 'Freezing Rain';
+    if (c >= 71 && c <= 77) return 'Snow';
+    if (c >= 80 && c <= 82) return 'Showers';
+    if (c === 85 || c === 86) return 'Flurries';
+    if (c >= 95) return 'Thunderstorm';
+    return '';
+  }
+  /* 환경부 기준: 미세먼지 PM10 / 초미세먼지 PM2.5 */
+  function gradePm10(v) {
+    var n = Number(v);
+    if (v === null || v === undefined || isNaN(n)) return '';
+    if (n <= 30) return '좋음';
+    if (n <= 80) return '보통';
+    if (n <= 150) return '나쁨';
+    return '매우나쁨';
+  }
+  function gradePm25(v) {
+    var n = Number(v);
+    if (v === null || v === undefined || isNaN(n)) return '';
+    if (n <= 15) return '좋음';
+    if (n <= 35) return '보통';
+    if (n <= 75) return '나쁨';
+    return '매우나쁨';
+  }
+  function fetchJson(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (resp) {
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return resp.json();
+    });
+  }
+  function buildWeather(fc, aq) {
+    var cur = (fc && fc.current) || {};
+    var hourly = (fc && fc.hourly) || {};
+    var daily = (fc && fc.daily) || {};
+    var now = {
+      time: toStr(cur.time),
+      condition: wmoName(cur.weather_code),
+      temperature_c: cur.temperature_2m,
+      feels_like_c: cur.apparent_temperature,
+      humidity: cur.relative_humidity_2m,
+      wind_kmh: cur.wind_speed_10m,
+      wind_direction: ''
+    };
+    var today = {
+      date: isArrayObj(daily.time) ? toStr(daily.time[0]) : '',
+      high_c: isArrayObj(daily.temperature_2m_max) ? daily.temperature_2m_max[0] : null,
+      low_c: isArrayObj(daily.temperature_2m_min) ? daily.temperature_2m_min[0] : null,
+      precipitation_chance: isArrayObj(daily.precipitation_probability_max) ? daily.precipitation_probability_max[0] : null
+    };
+    var hours = [];
+    if (isArrayObj(hourly.time)) {
+      var nowKey = now.time.slice(0, 13);
+      var start = hourly.time.length, found = false;
+      for (var i = 0; i < hourly.time.length; i++) {
+        if (toStr(hourly.time[i]).slice(0, 13) >= nowKey) { start = i; found = true; break; }
+      }
+      if (!found) start = hourly.time.length;
+      for (var j = start; j < hourly.time.length && hours.length < 12; j++) {
+        hours.push({
+          time: hourly.time[j],
+          condition: wmoName(isArrayObj(hourly.weather_code) ? hourly.weather_code[j] : null),
+          temperature_c: isArrayObj(hourly.temperature_2m) ? hourly.temperature_2m[j] : null,
+          precipitation_chance: isArrayObj(hourly.precipitation_probability) ? hourly.precipitation_probability[j] : null
+        });
+      }
+    }
+    var air = null;
+    if (aq && aq.current) {
+      var pm10 = aq.current.pm10, pm25 = aq.current.pm2_5;
+      var has10 = pm10 !== null && pm10 !== undefined;
+      var has25 = pm25 !== null && pm25 !== undefined;
+      if (has10 || has25) {
+        air = {
+          source: 'Open-Meteo',
+          attribution: AIR_ATTR,
+          kind: 'forecast',
+          availability: 'available',
+          observed_at: toStr(aq.current.time),
+          station: null,
+          pm10: has10 ? { value: pm10, unit: 'µg/m³', grade_1h: gradePm10(pm10), grade_24h: '' } : null,
+          pm25: has25 ? { value: pm25, unit: 'µg/m³', grade_1h: gradePm25(pm25), grade_24h: '' } : null
+        };
+      }
+    }
+    return {
+      source: 'Open-Meteo',
+      place: 'Seoul, South Korea',
+      time_zone: 'Asia/Seoul',
+      now: now,
+      today: today,
+      hours: hours,
+      air_quality: air,
+      attribution: WEATHER_ATTR,
+      fetched_at: new Date().toISOString()
+    };
+  }
+  function loadWeather(manual) {
+    if (state.refreshing) return;
+    state.refreshing = true;
+    var btn = $('refreshBtn');
+    if (manual) btn.className = 'w-refresh spinning';
+    var forecastP = fetchJson(WEATHER_URL);
+    var airP = fetchJson(AIR_URL).then(function (d) { return d; }, function () { return null; });
+    Promise.all([forecastP, airP]).then(function (res) {
+      state.refreshing = false;
+      btn.className = 'w-refresh';
+      state.weather = buildWeather(res[0], res[1]);
+      state.weatherError = null;
+      state.weatherFetchedAt = new Date().getTime();
+      renderWeather();
+      if (manual) showFootMsg('서울 날씨와 미세먼지를 새로 받았어요.', 2500);
+    }, function () {
+      state.refreshing = false;
+      btn.className = 'w-refresh';
+      if (!state.weather) {
+        state.weatherError = '날씨를 지금 불러올 수 없어요';
+        renderWeather();
+      }
+      showFootMsg('날씨를 새로 받지 못했어요. 잠시 후 다시 해 보세요.', 4000);
+    });
+  }
+
+
+  /* ================= 오늘의 알림장 ================= */
+  var noticeDirty = false;
+  var noticeTimer = null;
+  var noticeMsgTimer = null;
+  function setNoticeMsg(text, warn) {
+    var m = $('noticeMsg');
+    m.textContent = text || '';
+    m.className = 'notice-msg' + (warn ? ' is-warn' : '');
+  }
+  function showNoticeMsg(text, ms) {
+    if (noticeMsgTimer) { clearTimeout(noticeMsgTimer); noticeMsgTimer = null; }
+    setNoticeMsg(text, false);
+    if (text && ms) {
+      noticeMsgTimer = setTimeout(function () { setNoticeMsg('', false); noticeMsgTimer = null; }, ms);
+    }
+  }
+  function refreshNoticeUi() {
+    var btn = $('noticeSave');
+    btn.className = 'btn tiny notice-save' + (noticeDirty ? ' is-dirty' : '');
+    btn.setAttribute('aria-label', noticeDirty ? '오늘의 알림장 저장 (저장 안 된 내용 있음)' : '오늘의 알림장 저장');
+  }
+  function loadNotice() {
+    var b = state.board;
+    $('noticeText').value = (b && typeof b.notice === 'string') ? b.notice : NOTICE_DEFAULT;
+    noticeDirty = false;
+    refreshNoticeUi();
+    setNoticeMsg('', false);
+  }
+  function saveNotice() {
+    if (noticeTimer) { clearTimeout(noticeTimer); noticeTimer = null; }
+    if (!state.canEdit) { noticeDirty = false; refreshNoticeUi(); setNoticeMsg('', false); return; }
+    var val = String($('noticeText').value).replace(/\r\n?/g, '\n');
+    state.board.notice = val;
+    noticeDirty = false;
+    refreshNoticeUi();
+    showNoticeMsg('알림장에 저장했어요', 2200);
+    commitLocal('notice');
+  }
+  function onNoticeInput() {
+    if (!state.canEdit) return;
+    noticeDirty = true;
+    refreshNoticeUi();
+    if (noticeMsgTimer) { clearTimeout(noticeMsgTimer); noticeMsgTimer = null; }
+    setNoticeMsg('아직 저장 전', true);
+    if (noticeTimer) clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function () { noticeTimer = null; if (noticeDirty) saveNotice(); }, 900);
+  }
+
+
+  /* ================= 일정 · 할 일 목록 ================= */
+  function findById(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function newId(prefix) {
+    var id = '';
+    for (var guard = 0; guard < 6; guard++) {
+      id = prefix + new Date().getTime().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+      if (!findById(state.board.todos, id) && !findById(state.board.schedules, id)) break;
+    }
+    return id;
+  }
+  function rebuildLists() {
+    state.schedule = state.board.schedules.slice();
+    state.todos = state.board.todos.slice();
+    state.pendingDelete = null;
+    renderSchedule();
+    renderTodos();
+  }
+  function setTodoDone(item, done) {
+    if (!state.canEdit) { showReadOnlyMsg(); return; }
+    var target = findById(state.board.todos, item.id);
+    if (!target) return;
+    target.done = done;
+    state.justDone = done ? item.id : null;
+    state.todos = state.board.todos.slice();
+    renderTodos();
+    commitLocal('todo');
+  }
+  function removeTodo(item) {
+    if (!state.canEdit) { showReadOnlyMsg(); return; }
+    var rest = [];
+    for (var i = 0; i < state.board.todos.length; i++) {
+      if (state.board.todos[i].id !== item.id) rest.push(state.board.todos[i]);
+    }
+    state.board.todos = rest;
+    state.pendingDelete = null;
+    state.todos = state.board.todos.slice();
+    renderTodos();
+    commitLocal('todo');
+  }
+  function addTodo(text) {
+    if (!state.canEdit) { showReadOnlyMsg(); return false; }
+    var t = trim(text);
+    if (!t) return false;
+    state.board.todos.push({ id: newId('t'), text: t.slice(0, 80), done: false, order: new Date().getTime() });
+    sortByOrder(state.board.todos);
+    state.pendingDelete = null;
+    state.todos = state.board.todos.slice();
+    renderTodos();
+    commitLocal('todo');
+    return true;
+  }
+  function removeSchedule(item) {
+    if (!state.canEdit) { showReadOnlyMsg(); return; }
+    var rest = [];
+    for (var i = 0; i < state.board.schedules.length; i++) {
+      if (state.board.schedules[i].id !== item.id) rest.push(state.board.schedules[i]);
+    }
+    state.board.schedules = rest;
+    state.pendingDelete = null;
+    state.schedule = state.board.schedules.slice();
+    renderSchedule();
+    commitLocal('sched');
+  }
+  function addSchedule(date, day, text) {
+    if (!state.canEdit) { showReadOnlyMsg(); return false; }
+    var t = trim(text);
+    if (!t || !date) return false;
+    state.board.schedules.push({ id: newId('s'), date: date, day: day || '', text: t.slice(0, 80), order: new Date().getTime() });
+    sortByOrder(state.board.schedules);
+    state.pendingDelete = null;
+    state.schedule = state.board.schedules.slice();
+    renderSchedule();
+    commitLocal('sched');
+    return true;
+  }
+
+  function makeActBtn(act, id, label, cls, aria) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.setAttribute('data-act', act);
+    b.setAttribute('data-id', id);
+    if (aria) b.setAttribute('aria-label', aria);
+    b.textContent = label;
+    return b;
+  }
+  function confirmBar(kind, id, msg) {
+    var bar = el('div', 'confirm-bar');
+    bar.appendChild(el('span', 'confirm-msg', msg));
+    bar.appendChild(makeActBtn('confirm-yes', id, '네', 'mini-btn yes'));
+    bar.appendChild(makeActBtn('confirm-no', id, '아니요', 'mini-btn'));
+    return bar;
+  }
+  function buildSchedItem(item) {
+    var pending = state.pendingDelete && state.pendingDelete.kind === 'sched' && state.pendingDelete.id === item.id;
+    var li = el('li', 'sched-item' + (!pending && normalizeShort(item.date) === lastDayKey ? ' is-today' : ''));
+    if (pending) {
+      li.appendChild(confirmBar('sched', item.id, '이 일정을 지울까요?'));
+      return li;
+    }
+    var dateBox = el('div', 'sched-date');
+    dateBox.appendChild(el('span', 'sched-md', item.date || ''));
+    if (item.day) dateBox.appendChild(el('span', 'sched-dow', item.day));
+    li.appendChild(dateBox);
+    li.appendChild(el('div', 'sched-text', item.text));
+    if (state.canEdit) li.appendChild(makeActBtn('ask-delete', item.id, '×', 'icon-btn', '일정 지우기'));
+    return li;
+  }
+  function buildTodoItem(item) {
+    var pending = state.pendingDelete && state.pendingDelete.kind === 'todo' && state.pendingDelete.id === item.id;
+    var li = el('li', 'todo-item' + (item.done ? ' done' : '') + (item.done && state.justDone === item.id ? ' just' : ''));
+    if (pending) {
+      li.appendChild(confirmBar('todo', item.id, '이 할 일을 지울까요?'));
+      return li;
+    }
+    var main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'todo-main';
+    main.setAttribute('data-act', 'toggle');
+    main.setAttribute('data-id', item.id);
+    main.setAttribute('aria-pressed', item.done ? 'true' : 'false');
+    main.appendChild(el('span', 'checkbox'));
+    main.appendChild(el('span', 'todo-text', item.text));
+    li.appendChild(main);
+    li.appendChild(el('span', 'stamp', '완료'));
+    if (state.canEdit) li.appendChild(makeActBtn('ask-delete', item.id, '×', 'icon-btn', '할 일 지우기'));
+    return li;
+  }
+  function renderSchedule() {
+    var list = $('schedList');
+    clear(list);
+    if (!state.schedule.length) list.appendChild(el('li', 'empty-note', '이번 주 일정이 없어요. 아래에서 추가해 보세요.'));
+    for (var i = 0; i < state.schedule.length; i++) list.appendChild(buildSchedItem(state.schedule[i]));
+  }
+  function renderTodos() {
+    var list = $('todoList');
+    clear(list);
+    var doneCount = 0;
+    for (var i = 0; i < state.todos.length; i++) {
+      if (state.todos[i].done) doneCount++;
+      list.appendChild(buildTodoItem(state.todos[i]));
+    }
+    if (!state.todos.length) list.appendChild(el('li', 'empty-note', '할 일이 없어요. 아래에서 추가해 보세요.'));
+    $('todoCount').textContent = state.todos.length ? doneCount + ' / ' + state.todos.length + ' 완료' : '';
+    state.justDone = null;
+  }
+
+  function onListClick(kind, ev) {
+    var list = ev.currentTarget;
+    var node = ev.target;
+    var actEl = null;
+    while (node && node !== list) {
+      if (node.getAttribute && node.getAttribute('data-act')) { actEl = node; break; }
+      node = node.parentNode;
+    }
+    if (!actEl) return;
+    if (!state.canEdit) { showReadOnlyMsg(); return; }
+    var act = actEl.getAttribute('data-act');
+    var id = actEl.getAttribute('data-id');
+    var items = kind === 'todo' ? state.todos : state.schedule;
+    var item = null;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) { item = items[i]; break; }
+    }
+    if (!item) return;
+    if (act === 'toggle' && kind === 'todo') {
+      setTodoDone(item, !item.done);
+    } else if (act === 'ask-delete') {
+      state.pendingDelete = { kind: kind, id: id };
+      if (kind === 'todo') renderTodos(); else renderSchedule();
+    } else if (act === 'confirm-no') {
+      state.pendingDelete = null;
+      if (kind === 'todo') renderTodos(); else renderSchedule();
+    } else if (act === 'confirm-yes') {
+      if (kind === 'todo') removeTodo(item); else removeSchedule(item);
+    }
+  }
+  function setFormOpen(kind, open) {
+    var form = $(kind + 'Form');
+    var toggle = $(kind + 'Toggle');
+    form.hidden = !open;
+    toggle.textContent = open ? '닫기' : (kind === 'sched' ? '+ 일정 추가' : '+ 할 일 추가');
+    $(kind + 'FormMsg').textContent = '';
+    if (open) {
+      var first = $(kind === 'sched' ? 'schedDate' : 'todoInput');
+      try { first.focus(); } catch (e) {}
+    }
+  }
+
+  /* ================= 앨범 ================= */
+  function setPhotos(list) {
+    var photos = [];
+    if (Object.prototype.toString.call(list) === '[object Array]') {
+      for (var i = 0; i < list.length; i++) {
+        var p = list[i];
+        if (!p || !p.id || typeof p.data_url !== 'string' || p.data_url.indexOf('data:image/') !== 0) continue;
+        photos.push({
+          id: String(p.id),
+          caption: typeof p.caption === 'string' ? p.caption : '',
+          data_url: p.data_url,
+          created_at: p.created_at || ''
+        });
+      }
+    }
+    var currentId = (state.slides.length && state.slides[state.index]) ? state.slides[state.index].id : null;
+    state.photos = photos;
+    state.slides = photos.length ? photos.slice() : PLACEHOLDERS.slice();
+    var newIndex = 0;
+    if (currentId) {
+      for (var j = 0; j < state.slides.length; j++) {
+        if (state.slides[j].id === currentId) { newIndex = j; break; }
+      }
+    }
+    state.index = newIndex;
+    state.photoConfirm = false;
+    renderAlbum();
+    restartSlideTimer();
+  }
+  function slideCount() { return state.slides.length; }
+  function restartSlideTimer() {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    if (state.playing && slideCount() > 1) {
+      state.timer = setInterval(function () {
+        if (document.hidden) return;
+        goSlide(state.index + 1);
+      }, 8000);
+    }
+  }
+  function goSlide(i) {
+    var n = slideCount();
+    if (n < 1) return;
+    state.index = ((i % n) + n) % n;
+    state.photoConfirm = false;
+    renderAlbum();
+    restartSlideTimer();
+  }
+  function renderAlbum() {
+    var slides = state.slides;
+    var n = slides.length;
+    if (!n) return;
+    if (state.index >= n) state.index = 0;
+    var slide = slides[state.index];
+    var frame = $('photoFrame');
+    clear(frame);
+    frame.className = 'photo-frame';
+    if (slide.placeholder) {
+      var svg = $('ph-' + slide.key);
+      if (svg) frame.appendChild(svg.cloneNode(true));
+    } else {
+      var img = document.createElement('img');
+      img.alt = slide.caption || '우리 가족 사진';
+      img.src = slide.data_url;
+      frame.appendChild(img);
+    }
+    // 부드럽게 나타나기
+    void frame.offsetWidth;
+    frame.className = 'photo-frame fade';
+
+    $('caption').textContent = slide.placeholder ? slide.caption : (slide.caption || '우리 가족의 한 장면');
+    $('albumCount').textContent = (state.index + 1) + ' / ' + n;
+
+    var canDelete = !slide.placeholder && state.canEdit && !state.uploading;
+    $('photoDel').hidden = !canDelete || state.photoConfirm;
+    $('photoConfirm').hidden = !state.photoConfirm;
+
+    var multi = n > 1;
+    $('albumControls').hidden = !multi;
+    $('playBtn').className = 'ctrl play' + (state.playing ? '' : ' is-paused');
+    $('playBtn').setAttribute('aria-label', state.playing ? '일시정지' : '재생');
+
+    renderThumbs();
+  }
+  function renderThumbs() {
+    var box = $('thumbs');
+    clear(box);
+    if (state.slides.length < 2) { box.hidden = true; return; }
+    box.hidden = false;
+    for (var i = 0; i < state.slides.length; i++) {
+      (function (i) {
+        var slide = state.slides[i];
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'thumb' + (i === state.index ? ' active' : '');
+        b.setAttribute('aria-label', (i + 1) + '번째 사진');
+        if (slide.placeholder) {
+          var svg = $('ph-' + slide.key);
+          if (svg) b.appendChild(svg.cloneNode(true));
+        } else {
+          var img = document.createElement('img');
+          img.alt = '';
+          img.src = slide.data_url;
+          b.appendChild(img);
+        }
+        b.addEventListener('click', function () { goSlide(i); });
+        box.appendChild(b);
+      })(i);
+    }
+    var active = box.querySelector('.thumb.active');
+    if (active) {
+      var left = active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2;
+      box.scrollLeft = left < 0 ? 0 : left;
+    }
+  }
+
+
+  /* ---- 사진 압축 (긴 변 800px 이하 JPEG, 목표 32,000자 / 최대 120KB) ---- */
+  var PHOTO_TARGET_CHARS = 32000;     // board-data.json 안에 사진 5장이 들어가도록 사진 한 장 목표 크기
+  var PHOTO_HARD_CHARS = 120 * 1024;  // 규격: data URL 120KB 이하
+  function compressPhoto(img) {
+    var w = img.naturalWidth || img.width;
+    var h = img.naturalHeight || img.height;
+    if (!w || !h) return null;
+    var side = Math.min(800, Math.max(w, h));
+    var best = null;
+    for (var round = 0; round < 10; round++) {
+      var scale = side / Math.max(w, h);
+      if (scale > 1) scale = 1;
+      var cw = Math.max(1, Math.round(w * scale));
+      var ch = Math.max(1, Math.round(h * scale));
+      var canvas = document.createElement('canvas');
+      canvas.width = cw;
+      canvas.height = ch;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.fillStyle = '#fbf3e2';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(img, 0, 0, cw, ch);
+      var q = 0.78;
+      var url = canvas.toDataURL('image/jpeg', q);
+      while (url.length > PHOTO_TARGET_CHARS && q > 0.36) {
+        q = Math.round((q - 0.08) * 100) / 100;
+        url = canvas.toDataURL('image/jpeg', q);
+      }
+      if (best === null || url.length < best.length) best = url;
+      if (url.length <= PHOTO_TARGET_CHARS) return url;
+      side = Math.round(side * 0.85);
+      if (side < 300) break;
+    }
+    if (best && best.length <= PHOTO_HARD_CHARS) return best;
+    return null;
+  }
+  function readImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = null;
+      var done = false;
+      var img = document.createElement('img');
+      function revoke() {
+        if (url && window.URL && window.URL.revokeObjectURL) {
+          try { window.URL.revokeObjectURL(url); } catch (e) {}
+        }
+      }
+      img.onload = function () {
+        if (done) return; done = true;
+        revoke();
+        resolve(img);
+      };
+      img.onerror = function () {
+        if (done) return; done = true;
+        revoke();
+        reject(new Error('image load failed'));
+      };
+      try {
+        if (window.URL && window.URL.createObjectURL) {
+          url = window.URL.createObjectURL(file);
+          img.src = url;
+        } else {
+          var fr = new FileReader();
+          fr.onload = function () { img.src = fr.result; };
+          fr.onerror = function () { if (!done) { done = true; reject(new Error('read failed')); } };
+          fr.readAsDataURL(file);
+        }
+      } catch (e) { reject(e); }
+    });
+  }
+
+  function onFilesChosen() {
+    var files = toArray($('fileInput').files);
+    try { $('fileInput').value = ''; } catch (e) {}
+    if (!files.length) return;
+    uploadFiles(files);
+  }
+  function uploadFiles(files) {
+    if (state.uploading) return;
+    if (!state.canEdit) { showReadOnlyMsg(); return; }
+    state.uploading = true;
+    var caption = trim($('captionInput').value).slice(0, 60);
+    var idx = 0;
+    var okCount = 0;
+    var lastError = '';
+    showAlbumMsg('사진을 다듬는 중…', 0);
+
+    function finish() {
+      state.uploading = false;
+      if (okCount > 0) $('captionInput').value = '';
+      var msg = okCount > 0 ? okCount + '장을 앨범에 붙였어요.' : '';
+      if (lastError) msg = msg ? msg + ' ' + lastError : lastError;
+      showAlbumMsg(msg, lastError ? 6000 : 4000);
+      if (okCount > 0) commitLocal('photo');
+      renderAlbum();
+    }
+    function next() {
+      if (idx >= files.length) { finish(); return; }
+      if (state.board.photos.length >= PHOTO_MAX) {
+        lastError = '사진은 ' + PHOTO_MAX + '장까지 붙일 수 있어요.';
+        idx = files.length;
+        next();
+        return;
+      }
+      var file = files[idx];
+      var cap = (idx === 0) ? caption : '';
+      idx++;
+      readImage(file).then(function (img) {
+        var dataUrl = compressPhoto(img);
+        if (!dataUrl) {
+          lastError = '사진을 앨범 크기로 줄이지 못했어요. 다른 사진으로 해 보세요.';
+          next();
+          return;
+        }
+        showAlbumMsg('앨범에 붙이는 중… (' + idx + '/' + files.length + ')', 0);
+        state.board.photos.push({ id: newId('p'), caption: cap, data_url: dataUrl, created_at: new Date().toISOString() });
+        okCount++;
+        setPhotos(state.board.photos);
+        state.index = state.slides.length - 1;
+        state.photoConfirm = false;
+        renderAlbum();
+        restartSlideTimer();
+        next();
+      }, function () {
+        lastError = '사진을 열지 못했어요. 다른 사진으로 해 보세요.';
+        next();
+      });
+    }
+    next();
+  }
+  function deletePhoto(id) {
+    if (!state.canEdit) { showReadOnlyMsg(); return; }
+    var rest = [];
+    for (var i = 0; i < state.board.photos.length; i++) {
+      if (state.board.photos[i].id !== id) rest.push(state.board.photos[i]);
+    }
+    state.board.photos = rest;
+    state.photoConfirm = false;
+    setPhotos(rest);
+    showAlbumMsg('사진을 앨범에서 뗐어요.', 3000);
+    commitLocal('photo');
+  }
+
+
+  /* ================= 날씨 새로고침(수동 버튼) ================= */
+  function onRefreshWeather() {
+    loadWeather(true);
+  }
+
+  /* ================= GitHub 동기화 (⚙️ 동기화 설정) ================= */
+  function getStoredToken() {
+    return trim(lsGet(TOKEN_KEY) || '');
+  }
+  function showReadOnlyMsg() {
+    showFootMsg('보기 전용이에요 — 아이폰에서 수정하면 1분 안에 여기에 반영돼요.', 3500);
+  }
+  function renderSyncState() {
+    var node = $('syncState');
+    if (!node) return;
+    var txt = '';
+    if (!state.canEdit) txt = '보기 전용 · 1분마다 자동 반영';
+    else if (state.syncing) txt = '저장 중…';
+    else if (state.syncState === 'error') txt = '저장 실패 · 설정을 확인해 주세요';
+    else if (state.lastSavedAt) txt = '편집 가능 · 저장됨 ' + pad2(state.lastSavedAt.getHours()) + ':' + pad2(state.lastSavedAt.getMinutes());
+    else txt = '편집 가능 · 자동 저장';
+    node.textContent = txt;
+    node.className = 'sync-state' + (state.syncState === 'error' ? ' is-error' : '');
+  }
+  function updateSyncUi() {
+    $('refreshBtn').hidden = false;
+    $('albumAdd').hidden = !state.canEdit;
+    $('noticeSave').hidden = !state.canEdit;
+    $('schedToggle').hidden = !state.canEdit;
+    $('todoToggle').hidden = !state.canEdit;
+    if (!state.canEdit) {
+      $('schedForm').hidden = true;
+      $('todoForm').hidden = true;
+      noticeDirty = false;
+      refreshNoticeUi();
+    }
+    $('noticeText').readOnly = !state.canEdit;
+    renderSyncState();
+  }
+  function setSyncModalMsg(text, warn) {
+    var m = $('syncModalMsg');
+    m.textContent = text || '';
+    m.className = 'sync-modal-msg' + (warn ? ' is-warn' : '');
+  }
+  function openSyncModal() {
+    $('tokenInput').value = '';
+    setSyncModalMsg(state.token ? '토큰이 이 기기에 저장되어 있어요. 바꾸려면 새 토큰을 붙여넣고 저장을 누르세요.' : '아직 토큰이 없어서 이 기기는 보기 전용이에요. 토큰을 넣으면 이 기기에서도 직접 수정할 수 있어요.', false);
+    $('syncModal').hidden = false;
+    try { $('tokenInput').focus(); } catch (e) {}
+  }
+  function closeSyncModal() {
+    $('syncModal').hidden = true;
+    $('tokenInput').value = '';
+  }
+  function saveTokenFromInput() {
+    var tok = trim($('tokenInput').value).replace(/\s+/g, '');
+    if (!tok) { setSyncModalMsg('토큰을 붙여넣어 주세요.', true); return; }
+    if (!/^(github_pat_|ghp_)/.test(tok)) { setSyncModalMsg('GitHub에서 만든 토큰(github_pat_…)처럼 보이지 않아요. 다시 확인해 주세요.', true); return; }
+    state.token = tok;
+    state.canEdit = true;
+    state.syncState = '';
+    lsSet(TOKEN_KEY, tok);
+    closeSyncModal();
+    updateSyncUi();
+    rebuildLists();
+    if (!noticeDirty) $('noticeText').value = state.board.notice;
+    renderAlbum();
+    showFootMsg('토큰을 저장했어요. 확인하는 중…', 2500);
+    verifyToken();
+  }
+  function clearToken() {
+    lsRemove(TOKEN_KEY);
+    lsRemove(DIRTY_KEY);
+    state.token = '';
+    state.canEdit = false;
+    state.syncState = '';
+    state.dirtyLocal = false;
+    state.lastSavedAt = null;
+    closeSyncModal();
+    updateSyncUi();
+    rebuildLists();
+    renderAlbum();
+    showFootMsg('토큰을 지웠어요. 이 기기는 이제 보기 전용이에요.', 3000);
+  }
+  function b64EncodeUtf8(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+  function b64DecodeUtf8(b64) {
+    return decodeURIComponent(escape(atob(b64)));
+  }
+  function githubHeaders(tok) {
+    return {
+      'Authorization': 'Bearer ' + tok,
+      'Accept': 'application/vnd.github+json'
+    };
+  }
+  /* GitHub에서 board-data.json의 현재 sha와 내용을 읽는다 */
+  function githubGetFile(tok) {
+    return fetch(GITHUB_API + '?ref=' + REPO_BRANCH + '&t=' + new Date().getTime(), {
+      headers: githubHeaders(tok),
+      cache: 'no-store'
+    }).then(function (resp) {
+      if (resp.status === 404) return { missing: true, sha: null, text: '' };
+      return resp.json().then(function (data) {
+        if (!resp.ok) {
+          var err = new Error((data && data.message) || ('GitHub ' + resp.status));
+          err.status = resp.status;
+          throw err;
+        }
+        var text = '';
+        if (data && typeof data.content === 'string') {
+          try { text = b64DecodeUtf8(data.content.replace(/\s+/g, '')); } catch (e) { text = ''; }
+        }
+        return { missing: false, sha: data && data.sha ? data.sha : null, text: text };
+      }, function () {
+        var err = new Error('GitHub 서버 응답을 읽지 못했어요.');
+        err.status = resp.status;
+        throw err;
+      });
+    });
+  }
+  function githubPutBoard(board, tok, sha) {
+    var payload = {
+      message: 'Update family board ' + board.updated_at,
+      content: b64EncodeUtf8(JSON.stringify(board, null, 2)),
+      branch: REPO_BRANCH
+    };
+    if (sha) payload.sha = sha;
+    var headers = githubHeaders(tok);
+    headers['Content-Type'] = 'application/json';
+    return fetch(GITHUB_API, { method: 'PUT', headers: headers, body: JSON.stringify(payload) }).then(function (resp) {
+      return resp.json().then(function (data) {
+        if (!resp.ok) {
+          var err = new Error((data && data.message) || ('GitHub ' + resp.status));
+          err.status = resp.status;
+          throw err;
+        }
+        return data;
+      }, function () {
+        var err = new Error('GitHub 서버 응답을 읽지 못했어요.');
+        err.status = resp.status;
+        throw err;
+      });
+    });
+  }
+  function boardForSave() {
+    var b = state.board;
+    var schedules = [], todos = [], photos = [];
+    var i;
+    for (i = 0; i < b.schedules.length; i++) schedules.push({ id: b.schedules[i].id, date: b.schedules[i].date, day: b.schedules[i].day, text: b.schedules[i].text, order: b.schedules[i].order });
+    for (i = 0; i < b.todos.length; i++) todos.push({ id: b.todos[i].id, text: b.todos[i].text, done: !!b.todos[i].done, order: b.todos[i].order });
+    for (i = 0; i < b.photos.length; i++) photos.push({ id: b.photos[i].id, caption: b.photos[i].caption, data_url: b.photos[i].data_url, created_at: b.photos[i].created_at });
+    return { version: 1, updated_at: new Date().toISOString(), notice: b.notice, schedules: schedules, todos: todos, photos: photos };
+  }
+  var syncBusy = false, syncAgain = false;
+  /* 편집을 마칠 때마다 부른다: 지문·캐시 갱신, 토큰이 있으면 GitHub에 PUT */
+  function commitLocal(reason) {
+    if (!state.board) return;
+    state.boardSig = contentSig(state.board);
+    writeCache(state.board);
+    if (state.canEdit && state.token) {
+      state.dirtyLocal = true;
+      lsSet(DIRTY_KEY, '1');
+      requestSync(reason);
+    }
+  }
+  function requestSync() {
+    if (!state.canEdit || !state.token) return;
+    if (syncBusy) { syncAgain = true; return; }
+    runSync();
+  }
+  function runSync() {
+    syncBusy = true;
+    syncAgain = false;
+    state.syncing = true;
+    state.syncState = 'saving';
+    renderSyncState();
+    var tok = state.token;
+    var snapshot = boardForSave();
+    githubGetFile(tok).then(function (remote) {
+      return githubPutBoard(snapshot, tok, remote.sha).then(function () {
+        return true;
+      }, function (err) {
+        if (err && err.status === 409) {
+          /* 다른 기기가 먼저 저장했을 때: 최신 sha를 다시 읽어 한 번 더 */
+          return githubGetFile(tok).then(function (r2) { return githubPutBoard(snapshot, tok, r2.sha); }).then(function () { return true; });
+        }
+        throw err;
+      });
+    }).then(function () {
+      syncBusy = false;
+      state.syncing = false;
+      state.syncState = 'saved';
+      state.lastSavedAt = new Date();
+      state.board.updated_at = snapshot.updated_at;
+      var t = new Date(snapshot.updated_at).getTime();
+      if (!isNaN(t) && t > state.boardUpdatedAt) state.boardUpdatedAt = t;
+      writeCache(state.board);
+      if (syncAgain) {
+        syncAgain = false;
+        runSync();
+        return;
+      }
+      state.dirtyLocal = false;
+      lsRemove(DIRTY_KEY);
+      state.boardSig = contentSig(state.board);
+      renderSyncState();
+    }, function (err) {
+      syncBusy = false;
+      state.syncing = false;
+      state.syncState = 'error';
+      renderSyncState();
+      var status = err && err.status;
+      var msg = '보드 저장에 실패했어요.';
+      if (status === 401 || status === 403) msg = '토큰이 올바르지 않거나 권한(Contents: Read and write)이 없어요. ⚙️ 동기화 설정에서 확인해 주세요.';
+      else if (status === 404) msg = '저장소나 board-data.json을 찾지 못했어요. 토큰의 저장소 권한을 확인해 주세요.';
+      else if (err && err.message) msg = '보드 저장 실패: ' + err.message;
+      showFootMsg(msg, 7000);
+    });
+  }
+  function verifyToken() {
+    var tok = state.token;
+    githubGetFile(tok).then(function (res) {
+      if (state.token !== tok) return;
+      if (res.missing) showFootMsg('토큰은 확인됐어요. 첫 저장 때 board-data.json이 만들어져요.', 3500);
+      else showFootMsg('토큰 확인됐어요. 이제 이 기기에서 수정하면 바로 저장돼요.', 3500);
+      if (state.dirtyLocal) requestSync('retry');
+    }, function (err) {
+      if (state.token !== tok) return;
+      state.syncState = 'error';
+      renderSyncState();
+      showFootMsg('토큰 확인 실패: ' + ((err && err.message) || '토큰을 확인해 주세요.') + ' — ⚙️ 동기화 설정에서 다시 확인해 주세요.', 7000);
+    });
+  }
+
+  /* ================= board-data.json 불러오기 · 60초 폴링 ================= */
+  function fetchBoard() {
+    var url = './' + BOARD_PATH + '?t=' + new Date().getTime();
+    return fetch(url, { cache: 'no-store' }).then(function (resp) {
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return resp.json();
+    });
+  }
+  function applyBoard(board, fromCache) {
+    state.board = board;
+    state.boardSig = contentSig(board);
+    var t = new Date(board.updated_at).getTime();
+    if (!isNaN(t)) state.boardUpdatedAt = Math.max(state.boardUpdatedAt, t);
+    if (!noticeDirty) {
+      $('noticeText').value = board.notice;
+      refreshNoticeUi();
+      setNoticeMsg('', false);
+    }
+    rebuildLists();
+    if (!state.uploading) setPhotos(board.photos);
+    if (!fromCache) writeCache(board);
+    renderSyncState();
+  }
+  function applyRemoteBoard(board) {
+    var remoteAt = new Date(board.updated_at).getTime();
+    if (!isNaN(remoteAt) && state.boardUpdatedAt && remoteAt < state.boardUpdatedAt - 1000) {
+      /* 이 기기가 방금 저장한 내용이 더 새롭다 (GitHub Pages 반영 지연) */
+      return;
+    }
+    if (contentSig(board) === state.boardSig) {
+      state.board.updated_at = board.updated_at;
+      return;
+    }
+    applyBoard(board, false);
+  }
+  function pollBoard() {
+    if (document.hidden) return;
+    if (state.dirtyLocal && state.canEdit) return;   /* 아직 못 올린 내 편집 보호 */
+    fetchBoard().then(function (raw) {
+      state.lastBoardFetch = new Date().getTime();
+      applyRemoteBoard(normalizeBoard(raw));
+    }, function () {});
+  }
+
+
+  /* ================= 이벤트 연결 ================= */
+  function bindEvents() {
+    $('prevBtn').addEventListener('click', function () { goSlide(state.index - 1); });
+    $('nextBtn').addEventListener('click', function () { goSlide(state.index + 1); });
+    $('playBtn').addEventListener('click', function () {
+      state.playing = !state.playing;
+      restartSlideTimer();
+      renderAlbum();
+    });
+    $('photoDel').addEventListener('click', function () {
+      if (!state.canEdit) { showReadOnlyMsg(); return; }
+      state.photoConfirm = true;
+      renderAlbum();
+    });
+    $('photoDelNo').addEventListener('click', function () {
+      state.photoConfirm = false;
+      renderAlbum();
+    });
+    $('photoDelYes').addEventListener('click', function () {
+      var slide = state.slides[state.index];
+      if (slide && slide.id) deletePhoto(slide.id);
+    });
+    $('addPhotoBtn').addEventListener('click', function () {
+      if (!state.canEdit) { showReadOnlyMsg(); return; }
+      if (state.board.photos.length >= PHOTO_MAX) {
+        showAlbumMsg('사진은 ' + PHOTO_MAX + '장까지 붙일 수 있어요. 하나를 지우고 다시 올려 주세요.', 4000);
+        return;
+      }
+      $('fileInput').click();
+    });
+    $('fileInput').addEventListener('change', onFilesChosen);
+    $('refreshBtn').addEventListener('click', onRefreshWeather);
+
+    $('schedList').addEventListener('click', function (ev) { onListClick('sched', ev); });
+    $('todoList').addEventListener('click', function (ev) { onListClick('todo', ev); });
+
+    $('noticeText').addEventListener('input', onNoticeInput);
+    $('noticeText').addEventListener('blur', function () { if (noticeDirty) saveNotice(); });
+    $('noticeText').addEventListener('keydown', function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'Enter' || ev.keyCode === 13)) {
+        ev.preventDefault();
+        saveNotice();
+      }
+    });
+    $('noticeSave').addEventListener('click', function () { saveNotice(); });
+
+    $('schedToggle').addEventListener('click', function () {
+      if (!state.canEdit) { showReadOnlyMsg(); return; }
+      setFormOpen('sched', $('schedForm').hidden);
+    });
+    $('todoToggle').addEventListener('click', function () {
+      if (!state.canEdit) { showReadOnlyMsg(); return; }
+      setFormOpen('todo', $('todoForm').hidden);
+    });
+
+    $('schedForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!state.canEdit) { showReadOnlyMsg(); return; }
+      var parsed = parseShortDate($('schedDate').value);
+      if (!parsed) {
+        $('schedFormMsg').textContent = '날짜는 12/29 처럼 적어 주세요.';
+        try { $('schedDate').focus(); } catch (e) {}
+        return;
+      }
+      var t = trim($('schedText').value);
+      if (!t) {
+        $('schedFormMsg').textContent = '일정 내용을 적어 주세요.';
+        try { $('schedText').focus(); } catch (e) {}
+        return;
+      }
+      addSchedule(parsed.date, parsed.day, t);
+      $('schedDate').value = '';
+      $('schedText').value = '';
+      setFormOpen('sched', false);
+    });
+    $('todoForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!state.canEdit) { showReadOnlyMsg(); return; }
+      var t = trim($('todoInput').value);
+      if (!t) {
+        $('todoFormMsg').textContent = '할 일을 적어 주세요.';
+        try { $('todoInput').focus(); } catch (e) {}
+        return;
+      }
+      addTodo(t);
+      $('todoInput').value = '';
+      setFormOpen('todo', false);
+    });
+
+    /* ⚙️ 동기화 설정 창 */
+    $('syncBtn').addEventListener('click', openSyncModal);
+    $('syncClose').addEventListener('click', closeSyncModal);
+    $('syncSave').addEventListener('click', saveTokenFromInput);
+    $('syncClear').addEventListener('click', clearToken);
+    $('syncModal').addEventListener('click', function (ev) {
+      if (ev.target === $('syncModal')) closeSyncModal();
+    });
+    $('tokenInput').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.keyCode === 13) {
+        ev.preventDefault();
+        saveTokenFromInput();
+      }
+    });
+    document.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Escape' || ev.keyCode === 27) && !$('syncModal').hidden) closeSyncModal();
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (noticeDirty && state.canEdit) saveNotice();
+        return;
+      }
+      tickClock();
+      pollBoard();
+      if (new Date().getTime() - state.weatherFetchedAt > WEATHER_REFRESH_MS) loadWeather(false);
+    });
+  }
+
+
+  /* ================= 시작 ================= */
+  function init() {
+    bindEvents();
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    state.token = getStoredToken();
+    state.canEdit = !!state.token;
+    state.dirtyLocal = !!state.token && lsGet(DIRTY_KEY) === '1';
+
+    var cached = readCache();
+    if (cached) applyBoard(cached, true);
+    else applyBoard(normalizeBoard(DEFAULT_BOARD), true);
+
+    renderWeather();
+    updateSyncUi();
+    renderAlbum();
+
+    loadWeather(false);
+    setInterval(function () { if (!document.hidden) loadWeather(false); }, WEATHER_REFRESH_MS);
+
+    fetchBoard().then(function (raw) {
+      state.lastBoardFetch = new Date().getTime();
+      if (state.dirtyLocal && state.canEdit) { requestSync('flush'); return; }
+      applyRemoteBoard(normalizeBoard(raw));
+    }, function () {
+      if (cached) showFootMsg('저장해 둔 내용을 보여 드려요. 연결되면 자동으로 맞춰요.', 4000);
+      else showFootMsg('보드 데이터를 불러오지 못했어요. 잠시 후 자동으로 다시 시도할게요.', 5000);
+    });
+    setInterval(pollBoard, POLL_MS);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
