@@ -1,16 +1,9 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T13:42:05.279Z",
+  "updated_at": "2026-12-27T13:42:06.736Z",
   "notice": "•",
   "schedules": [],
-  "todos": [
-    {
-      "id": "travel",
-      "text": "2월 말 여행지 고르기",
-      "done": false,
-      "order": 50
-    }
-  ],
+  "todos": [],
   "photos": [
     {
       "id": "pmy5wcynw6w",
