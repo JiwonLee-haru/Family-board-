@@ -256,21 +256,21 @@ button { font-family: inherit; }
 }
 .panel-note { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
 
-/* ---------- 앨범 (1:1 정사각형 사진 두 칸 — 좁은 화면은 위아래, 넓은 화면은 가로 나란히) ---------- */
+/* ---------- 앨범 (1:1 정사각형 사진 두 칸 — 어느 화면에서나 가로로 나란히) ---------- */
 .album-count { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 15px; color: var(--ink-soft); }
 .album-line { display: flex; flex-direction: column-reverse; align-items: center; min-width: 0; }
-.polaroid { position: relative; width: 100%; max-width: 322px; margin: 8px auto 4px; }
+.polaroid { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: center; width: 100%; max-width: none; margin: 6px auto 4px; }
 .pol-slot {
-  position: relative; width: 100%; max-width: 300px; margin: 0 auto;
+  position: relative; flex: 1 1 0; width: auto; min-width: 0; max-width: 240px; margin: 0;
   padding: 4px 4px 6px;
   background: var(--polaroid);
   border: 1px solid var(--polaroid-edge);
   border-radius: 3px;
   box-shadow: 0 2px 0 rgba(120, 84, 44, 0.18), 0 8px 14px var(--shadow);
-  -webkit-transform: rotate(-0.8deg);
-  transform: rotate(-0.8deg);
+  -webkit-transform: none;
+  transform: none;
 }
-.pol-slot + .pol-slot { margin-top: 10px; -webkit-transform: rotate(0.7deg); transform: rotate(0.7deg); }
+.pol-slot + .pol-slot { margin-top: 0; margin-left: 8px; }
 /* 사진 영역은 1:1 정사각형 (가로 폭에 맞춰 ::before가 같은 높이를 만든다) */
 .photo-area { position: relative; width: 100%; background: #2a1f18; overflow: hidden; border-radius: 2px; }
 .photo-area::before { content: ""; display: block; padding-top: 100%; }
@@ -801,9 +801,9 @@ body.is-locked { overflow: hidden; height: 100%; }
 @keyframes lockShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
 
 @media (max-width: 659px) {
-  /* 폰에서도 사진 두 장이 화면을 다 차지하지 않게 조금 작게 */
+  /* 폰에서도 사진 두 장이 가로로 나란히, 화면을 다 차지하지 않게 조금 작게 */
   .pol-slot { max-width: 240px; }
-  .pol-slot + .pol-slot { margin-top: 12px; }
+  .pol-slot + .pol-slot { margin-top: 0; margin-left: 8px; }
   .w-days { grid-gap: 3px; }
   .w-day { padding: 3px 5px 3px; border-radius: 8px; }
   .w-day-head { font-size: 10.5px; }
@@ -1173,9 +1173,8 @@ body.is-locked { overflow: hidden; height: 100%; }
     updated_at: '',
     notice: NOTICE_DEFAULT,
     schedules: [
-      { id: 'sched.mon', date: '12/28', day: '월', text: '아이포터 출석체크', order: 10 },
       { id: 'sched.tue', date: '12/29', day: '화', text: '유안 생일 반… · 히히호호', order: 20 },
-      { id: 'sched.thu', date: '12/31', day: '목', text: '새해 전날 · 연말 건강검진·스케일링 마감', order: 30 },
+      { id: 'sched.thu', date: '12/31', day: '목', text: '새해 전날', order: 30 },
       { id: 'sched.fri', date: '1/1', day: '금', text: '신정 · 가스검침체크', order: 40 }
     ],
     todos: [
