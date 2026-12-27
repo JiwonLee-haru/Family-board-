@@ -1,15 +1,9 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T13:42:01.491Z",
+  "updated_at": "2026-12-27T13:42:03.236Z",
   "notice": "•",
   "schedules": [],
   "todos": [
-    {
-      "id": "checkup",
-      "text": "연말 건강검진·스케일링 예약",
-      "done": false,
-      "order": 20
-    },
     {
       "id": "sticker",
       "text": "솜선배 라인 스티커 업로드 & 페이팔 인증",
