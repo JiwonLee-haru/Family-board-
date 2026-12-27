@@ -26,8 +26,8 @@
   다크모드는 같은 식탁의 불을 끈 모습 — 월넛/에스프레소(#2c211a, #3a2c22) 바탕에 촛불 같은 앰버(#f39a6e) 강조.
 
   판 넷: 우리 집 앨범 · 오늘의 알림장(notice.today) · 이번 주 일정 · 우리 집 할 일.
-  아이패드 가로(>=900px)에서는 좌측 열에 앨범+알림장, 가운데 일정, 오른쪽 할 일 세 열로 놓고
-  화면 높이(1024×660~768)에 스크롤 없이 맞춘다(목록은 패널 안에서 스크롤).
+  아이패드 가로(>=900px)에서는 좌측 좁은 열에 1:1 정사각형 사진 두 장(위: 지금 사진, 아래: 다음 사진)을 세로로 놓고,
+  우측 메인 영역에는 위에 월~일 7열 한 줄 달력, 아래에 알림장과 할 일을 나란히 놓고 화면 높이(1024×660~768)에 스크롤 없이 맞춘다(목록은 패널 안에서 스크롤).
 */
 
 :root {
@@ -255,22 +255,22 @@ button { font-family: inherit; }
 }
 .panel-note { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
 
-/* ---------- 앨범 ---------- */
+/* ---------- 앨범 (1:1 정사각형 사진이 위아래 두 칸) ---------- */
 .album-count { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 15px; color: var(--ink-soft); }
-.polaroid {
-  position: relative;
-  width: 100%; max-width: 322px;
-  margin: 6px auto 4px;
-  padding: 10px 10px 4px;
+.polaroid { position: relative; width: 100%; max-width: 322px; margin: 8px auto 4px; }
+.pol-slot {
+  position: relative; width: 100%; max-width: 300px; margin: 0 auto;
+  padding: 4px 4px 6px;
   background: var(--polaroid);
   border: 1px solid var(--polaroid-edge);
   border-radius: 3px;
-  box-shadow: 0 2px 0 rgba(120, 84, 44, 0.18), 0 10px 18px var(--shadow);
+  box-shadow: 0 2px 0 rgba(120, 84, 44, 0.18), 0 8px 14px var(--shadow);
   -webkit-transform: rotate(-0.8deg);
   transform: rotate(-0.8deg);
 }
+.pol-slot + .pol-slot { margin-top: 10px; -webkit-transform: rotate(0.7deg); transform: rotate(0.7deg); }
 /* 사진 영역은 1:1 정사각형 (가로 폭에 맞춰 ::before가 같은 높이를 만든다) */
-.photo-area { position: relative; width: 100%; max-width: 300px; margin: 0 auto; background: #2a1f18; overflow: hidden; border-radius: 2px; }
+.photo-area { position: relative; width: 100%; background: #2a1f18; overflow: hidden; border-radius: 2px; }
 .photo-area::before { content: ""; display: block; padding-top: 100%; }
 .photo-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; background: #2a1f18; }
@@ -278,11 +278,20 @@ button { font-family: inherit; }
 .photo-frame.fade { -webkit-animation: fadeIn 0.45s ease; animation: fadeIn 0.45s ease; }
 @-webkit-keyframes fadeIn { from { opacity: 0.2; } to { opacity: 1; } }
 @keyframes fadeIn { from { opacity: 0.2; } to { opacity: 1; } }
+/* 각 칸의 순번 배지: 위 1/2, 아래 2/2 가 동시에 보인다 */
+.photo-idx {
+  position: absolute; left: 6px; bottom: 6px; padding: 0 6px; border-radius: 8px;
+  background: rgba(30, 20, 12, 0.6); color: #fff8ec;
+  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11.5px; line-height: 17px;
+  pointer-events: none;
+}
+.photo-idx:empty { display: none; }
+.pol-slot.is-add-hint { cursor: pointer; }
 .caption {
   display: flex; align-items: center; justify-content: center; text-align: center;
   min-height: 46px; padding: 8px 4px 2px;
   font-family: Gaegu, "Apple SD Gothic Neo", sans-serif;
-  font-size: 23px; line-height: 1.12; color: #3a2a1d;
+  font-size: 23px; line-height: 1.12; color: var(--ink);
   word-break: keep-all; overflow-wrap: break-word;
 }
 .photo-del {
@@ -381,26 +390,26 @@ button { font-family: inherit; }
 .notice-text::placeholder { color: var(--ink-soft); opacity: 0.65; }
 .notice-text:focus { box-shadow: inset 0 0 0 1.5px var(--oak); }
 
-/* ---------- 이번 주 일정 (월~일 주간 달력, 4열 × 2행) ---------- */
+/* ---------- 이번 주 일정 (월~일 한 줄 달력, 7열 × 1행) ---------- */
 .todo-list { list-style: none; margin: 2px 0 0; padding: 0; }
+.cal-scroll { min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cal-scroll::-webkit-scrollbar { height: 0; }
 .cal-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  grid-gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  grid-gap: 5px;
   margin-top: 4px;
-  flex: 1 1 auto;
-  min-height: 0;
+  min-width: 600px;   /* 좁은 화면에서는 달력 한 줄만 옆으로 밀어 본다 */
 }
 .cal-cell {
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 86px;
-  padding: 3px 3px 4px;
+  padding: 4px 4px 5px;
   border: 1px solid var(--edge);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--paper-lo);
   overflow: hidden;
 }
@@ -434,13 +443,10 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
 .cal-confirm-msg { margin-bottom: 3px; font-size: 11px; font-weight: 700; line-height: 1.25; text-align: center; color: var(--accent); word-break: keep-all; }
 .cal-confirm .mini-btn { width: 100%; min-width: 0; height: 44px; margin: 0 0 3px; padding: 0 2px; font-size: 12.5px; }
 .cal-confirm .mini-btn:last-child { margin-bottom: 0; }
-.cal-cell.cal-summary { align-items: center; justify-content: center; border-style: dashed; background: transparent; text-align: center; }
-.cal-sum-k { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11px; line-height: 1.2; color: var(--ink-soft); white-space: nowrap; }
-.cal-sum-n { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 22px; line-height: 1.1; color: var(--accent); white-space: nowrap; }
-.cal-sum-n small { margin-left: 2px; font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 10px; font-weight: 700; color: var(--ink-soft); }
-.cal-sum-other { width: 100%; margin-top: 4px; }
-.cal-sum-other .cal-events { margin-top: 1px; max-height: 120px; }
-.cal-sum-other .cal-pill { font-size: 10.5px; }
+.cal-other { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; margin-top: 1px; }
+.cal-other-k { margin-right: 6px; font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11.5px; line-height: 1.4; color: var(--ink-soft); white-space: nowrap; }
+.cal-other .cal-events { flex: 1 1 auto; flex-direction: row; flex-wrap: wrap; margin-top: 0; overflow: visible; }
+.cal-other .cal-pill { width: auto; flex: 0 0 auto; margin: 0 4px 3px 0; font-size: 11px; }
 .icon-btn {
   flex: 0 0 auto; width: 44px; height: 44px; margin-left: 1px; padding: 0;
   border: none; border-radius: 10px; background: transparent; color: var(--ink-soft);
@@ -512,8 +518,8 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   margin: 10px 4px 2px;
   font-size: 12.5px; line-height: 1.5; color: var(--ink-soft);
 }
-.col-left { display: flex; flex-direction: column; min-width: 0; }
-.col-left > .panel + .panel { margin-top: 14px; }
+.main-col { display: flex; flex-direction: column; min-width: 0; }
+.main-lower { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 14px 13px; margin-top: 14px; }
 .foot-msg { color: var(--accent); margin: 0 0 0 8px; }
 .foot-info { margin-left: 8px; }
 
@@ -523,15 +529,18 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .air-box { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .air-box .attr { margin-left: auto; }
   .board {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "left sched" "left todo";
+    grid-template-columns: 228px minmax(0, 1fr);
+    grid-template-areas: "album main";
+    align-items: stretch;
   }
-  .col-left { grid-area: left; }
-  .sched { grid-area: sched; }
-  .todo { grid-area: todo; }
+  .album { grid-area: album; }
+  .main-col { grid-area: main; }
+  .main-lower { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cal-grid { min-width: 0; grid-gap: 4px; }
+  .cal-pill { font-size: 10.5px; padding: 3px 3px; letter-spacing: -0.03em; }
 }
 
-/* 아이패드 가로(1024px 안팎): 좌측에 앨범+알림장, 가운데 일정, 우측 할 일 세 열 */
+/* 아이패드 가로(1024px 안팎): 좌측 좁은 앨범 열(정사각형 사진 2장) + 우측 메인(위 일정 한 줄, 아래 알림장·할 일) */
 @media (min-width: 900px) {
   .top { grid-template-columns: auto minmax(0, 1fr) auto; grid-gap: 4px 14px; margin: 0 2px 10px; }
   .air-box { grid-column: auto; display: block; text-align: right; }
@@ -539,21 +548,24 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .clock { font-size: 44px; }
   .w-temp { font-size: 40px; }
   .board {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr) minmax(0, 0.88fr);
+    grid-template-columns: 222px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: "left sched todo";
+    grid-template-areas: "album main";
     align-items: stretch;
     align-content: stretch;
     min-height: 0;
     flex: 1 1 auto;
   }
-  .col-left { min-height: 0; }
-  .col-left > .panel + .panel { margin-top: 12px; }
+  .album { min-height: 0; }
+  .main-col { min-height: 0; }
+  .main-col > .sched { flex: 0 0 auto; }
+  .main-lower { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  .cal-grid { min-width: 0; grid-gap: 5px; }
+  .cal-pill { font-size: 11.5px; padding: 4px 5px; letter-spacing: 0; }
   .panel { display: flex; flex-direction: column; min-height: 0; }
   .panel-head, .add-toggle, .add-form, .notice-tools { flex: 0 0 auto; }
-  .notice { flex: 0 0 auto; }
-  .cal-grid, .todo-list { flex: 1 1 auto; min-height: 0; }
-  .todo-list { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .notice-text { flex: 1 1 auto; min-height: 0; }
+  .todo-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 }
 
 /* 아이패드 사파리 가로 뷰포트(1024×660 ~ 1024×768, 큰 아이패드 가로 포함): 스크롤 없이 한 화면에 */
@@ -582,44 +594,57 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .air-chip { padding: 2px 8px; font-size: 12px; }
   .air-station { margin: 2px 3px 1px; font-size: 11.5px; }
   .attr { font-size: 11.5px; }
-  .board { grid-gap: 12px 11px; }
-  .album { flex: 1 1 auto; }
-  .polaroid { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-  .photo-area { max-width: 210px; flex: 0 0 auto; min-height: 0; }
-  .caption, .album-controls, .thumbs, .album-add { flex: 0 0 auto; }
-  /* 편집 모드(토큰 있는 기기)에서는 알림장 저장 버튼·사진 추가 줄이 함께 보여서 사진을 조금 더 줄인다 */
-  body.can-edit .photo-area { max-width: 160px; }
-  body.can-edit .polaroid { max-width: 178px; }
-  .panel { padding: 8px 12px 6px; }
+  .board { grid-gap: 12px 11px; grid-template-columns: 220px minmax(0, 1fr); }
+  .main-lower { grid-gap: 12px 11px; margin-top: 12px; }
+  .panel { padding: 6px 10px 5px; }
   .panel-head { margin-bottom: 0; }
-  .panel h2 { font-size: 18.5px; line-height: 1.15; }
-  .panel-note { font-size: 13px; }
-  .polaroid { max-width: 228px; margin: 2px auto 0; padding: 4px 8px 0; }
-  .caption {
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-    overflow: hidden; min-height: 24px; max-height: 42px; padding: 2px 4px 0;
-    font-size: 18.5px; line-height: 1.1; text-align: center;
-  }
-  .album-controls { margin: 2px 0 0; }
-  .thumbs { padding: 2px 2px 1px; }
-  .thumb { width: 54px; height: 44px; margin-right: 6px; }
-  .album-add { margin-top: 0; }
+  .panel h2 { font-size: 17.5px; line-height: 1.15; }
+  .panel-note { font-size: 12.5px; }
+  /* 좌측 앨범 열: 1:1 정사각형 사진 두 장이 위아래로 꼭 맞게 */
+  .album { padding: 4px 9px 4px; }
+  .album .panel-head { margin-bottom: 0; }
+  .album .panel-head h2 { font-size: 16.5px; }
+  .album-count { font-size: 13px; }
+  .polaroid { display: block; max-width: none; margin: 0; }
+  .pol-slot { max-width: none; padding: 2px 5px 4px; -webkit-transform: none; transform: none;
+    box-shadow: 0 1px 0 rgba(120, 84, 44, 0.16), 0 5px 10px var(--shadow); }
+  .pol-slot + .pol-slot { margin-top: 4px; -webkit-transform: none; transform: none; }
+  .photo-idx { left: 4px; bottom: 4px; padding: 0 5px; font-size: 10.5px; line-height: 15px; }
+  .photo-del { top: 4px; right: 4px; width: 36px; height: 36px; font-size: 20px; line-height: 36px; }
+  .photo-confirm { padding: 6px; font-size: 12.5px; }
+  .photo-confirm .confirm-text { margin-bottom: 5px; }
+  .photo-confirm .btn { height: 36px; padding: 0 10px; font-size: 13px; }
+  .caption { display: block; min-height: 0; max-height: 21px; padding: 2px 2px 0;
+    font-size: 15px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .album-controls { margin: 1px 0 0; }
+  .ctrl { width: 46px; height: 36px; margin: 0 3px; border-radius: 10px; }
+  .thumbs { display: none; }
+  .album-add { margin-top: 2px; }
+  .album-add .caption-input { height: 36px; padding: 0 7px; margin-right: 4px; font-size: 13px; }
+  .album-add .btn.add-btn { height: 36px; padding: 0 8px; font-size: 13.5px; }
   .album-msg {
-    position: absolute; left: 10px; right: 10px; bottom: 4px; margin: 0; padding: 3px 8px;
+    position: absolute; left: 8px; right: 8px; bottom: 4px; margin: 0; padding: 3px 7px; font-size: 12px;
     background: var(--paper); border: 1px solid var(--edge); border-radius: 8px;
   }
   .album-msg:empty { display: none; }
-  .cal-grid { grid-gap: 3px; margin-top: 3px; }
-  .cal-cell { min-height: 0; padding: 2px 2px 3px; border-radius: 8px; }
-  .cal-cell.is-today { padding: 1px 1px 2px; }
+  /* 우측 위: 월~일 7열 한 줄 달력 */
+  .cal-grid { grid-gap: 4px; margin-top: 3px; min-width: 0; }
+  .cal-cell { min-height: 0; padding: 3px 4px 4px; border-radius: 8px; }
+  .cal-cell.is-today { padding: 2px 3px 3px; }
   .cal-date { font-size: 10.5px; }
-  .cal-num { font-size: 16px; }
-  .cal-pill { font-size: 11px; padding: 3px 3px; letter-spacing: -0.02em; }
-  .cal-sum-n { font-size: 20px; }
-  .todo-main { min-height: 44px; padding: 4px 2px; font-size: 15px; }
-  .add-toggle { height: 44px; margin-top: 6px; font-size: 15px; }
-  .notice { padding: 6px 11px 6px; }
+  .cal-today { padding: 0 5px; font-size: 10px; line-height: 14px; }
+  .cal-num { font-size: 19px; }
+  .cal-dow { padding: 0 4px; font-size: 11px; line-height: 14px; }
+  .cal-events { margin-top: 3px; }
+  .cal-pill { font-size: 11.5px; padding: 3px 4px; margin-bottom: 3px; letter-spacing: -0.02em; }
+  .cal-other .cal-pill { font-size: 10.5px; }
+  /* 우측 아래: 알림장 · 할 일 */
+  .notice { padding: 5px 10px 5px; }
   .notice-text { font-size: 16px; line-height: 1.45; margin-top: 0; }
+  .todo-main { min-height: 40px; padding: 3px 2px; font-size: 15px; }
+  .add-toggle { height: 38px; margin-top: 4px; font-size: 14.5px; }
+  .add-form .paper-input { height: 38px; font-size: 13.5px; }
+  .add-form .btn { height: 38px; font-size: 14px; }
   .foot { margin: 2px 4px 0; font-size: 11.5px; }
 }
 
@@ -737,6 +762,11 @@ body.is-locked { overflow: hidden; height: 100%; }
 @-webkit-keyframes lockShake { 0%, 100% { -webkit-transform: translateX(0); } 20% { -webkit-transform: translateX(-8px); } 40% { -webkit-transform: translateX(7px); } 60% { -webkit-transform: translateX(-5px); } 80% { -webkit-transform: translateX(3px); } }
 @keyframes lockShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
 
+@media (max-width: 659px) {
+  /* 폰에서도 사진 두 장이 화면을 다 차지하지 않게 조금 작게 */
+  .pol-slot { max-width: 240px; }
+  .pol-slot + .pol-slot { margin-top: 12px; }
+}
 @media (max-width: 400px) {
   .clock { font-size: 40px; }
   .w-temp { font-size: 36px; }
@@ -780,16 +810,18 @@ body.is-locked { overflow: hidden; height: 100%; }
 
   <main class="board">
 
-    <div class="col-left">
-      <section class="panel album" aria-label="우리 집 앨범">
-        <div class="panel-head">
-          <h2>우리 집 앨범</h2>
-          <span class="album-count" id="albumCount">1 / 2</span>
-        </div>
+    <!-- 좌측 좁은 열: 1:1 정사각형 사진 두 장이 위아래 -->
+    <section class="panel album" aria-label="우리 집 앨범">
+      <div class="panel-head">
+        <h2>우리 집 앨범</h2>
+        <span class="album-count" id="albumCount">1 / 2</span>
+      </div>
 
-        <div class="polaroid">
+      <div class="polaroid">
+        <div class="pol-slot pol-top" id="slotTop">
           <div class="photo-area">
             <div class="photo-frame" id="photoFrame"></div>
+            <span class="photo-idx" id="photoIdxTop"></span>
             <button type="button" class="photo-del" id="photoDel" aria-label="이 사진 지우기" hidden>×</button>
             <div class="photo-confirm" id="photoConfirm" hidden>
               <span class="confirm-text">이 사진을 지울까요?</span>
@@ -797,72 +829,95 @@ body.is-locked { overflow: hidden; height: 100%; }
               <button type="button" class="btn tiny on-dark" id="photoDelNo">취소</button>
             </div>
           </div>
-          <div class="caption" id="caption"></div>
         </div>
-
-        <div class="album-controls" id="albumControls">
-          <button type="button" class="ctrl" id="prevBtn" aria-label="이전 사진">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <button type="button" class="ctrl play" id="playBtn" aria-label="일시정지">
-            <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>
-            <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2l11 6.8-11 6.8z" fill="currentColor"/></svg>
-          </button>
-          <button type="button" class="ctrl" id="nextBtn" aria-label="다음 사진">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
+        <div class="pol-slot pol-bottom" id="slotBottom">
+          <div class="photo-area">
+            <div class="photo-frame" id="photoFrameNext"></div>
+            <span class="photo-idx" id="photoIdxBottom"></span>
+            <button type="button" class="photo-del" id="photoDelNext" aria-label="다음 사진 지우기" hidden>×</button>
+            <div class="photo-confirm" id="photoConfirmNext" hidden>
+              <span class="confirm-text">이 사진을 지울까요?</span>
+              <button type="button" class="btn tiny" id="photoDelYesNext">지우기</button>
+              <button type="button" class="btn tiny on-dark" id="photoDelNoNext">취소</button>
+            </div>
+          </div>
         </div>
+        <div class="caption" id="caption"></div>
+      </div>
 
-        <div class="thumbs" id="thumbs"></div>
+      <div class="album-controls" id="albumControls">
+        <button type="button" class="ctrl" id="prevBtn" aria-label="이전 사진">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="ctrl play" id="playBtn" aria-label="일시정지">
+          <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>
+          <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2l11 6.8-11 6.8z" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="ctrl" id="nextBtn" aria-label="다음 사진">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
 
-        <div class="album-add" id="albumAdd">
-          <input type="text" class="paper-input caption-input" id="captionInput" maxlength="60" placeholder="사진 설명 (선택)" autocomplete="off" aria-label="사진 설명">
-          <button type="button" class="btn add-btn" id="addPhotoBtn">+ 사진 추가</button>
-          <input type="file" id="fileInput" accept="image/*" multiple hidden>
-        </div>
-        <p class="album-msg" id="albumMsg" role="status"></p>
-      </section>
+      <div class="thumbs" id="thumbs"></div>
 
-      <section class="panel notice" aria-label="유안 알림장">
+      <div class="album-add" id="albumAdd">
+        <input type="text" class="paper-input caption-input" id="captionInput" maxlength="60" placeholder="사진 설명 (선택)" autocomplete="off" aria-label="사진 설명">
+        <button type="button" class="btn add-btn" id="addPhotoBtn">+ 사진 추가</button>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden>
+      </div>
+      <p class="album-msg" id="albumMsg" role="status"></p>
+    </section>
+
+    <!-- 우측 메인 영역: 위 = 이번 주 일정 한 줄, 아래 = 알림장 · 할 일 -->
+    <div class="main-col">
+
+      <section class="panel sched" aria-label="이번 주 일정">
         <div class="panel-head">
-          <h2 id="noticeTitle">유안 알림장</h2>
-          <span class="notice-tools">
-            <span class="notice-msg" id="noticeMsg" role="status"></span>
-            <button type="button" class="btn tiny notice-save" id="noticeSave" aria-label="오늘의 알림장 저장">저장</button>
-          </span>
+          <h2>이번 주 일정</h2>
+          <span class="panel-note" id="weekNote">12/28 ~ 1/3</span>
         </div>
-        <textarea class="notice-text" id="noticeText" rows="3" maxlength="400" placeholder="오늘 가족에게 남길 알림을 적어 주세요" aria-label="오늘의 알림장 내용" spellcheck="false"></textarea>
+        <div class="cal-scroll">
+          <div class="cal-grid" id="schedList" role="list" aria-label="이번 주 달력"></div>
+        </div>
+        <button type="button" class="add-toggle" id="schedToggle">+ 일정 추가</button>
+        <form class="add-form" id="schedForm" hidden>
+          <p class="form-msg" id="schedFormMsg"></p>
+          <input type="text" class="paper-input date-input" id="schedDate" maxlength="10" placeholder="12/29" autocomplete="off" aria-label="날짜 (월/일)">
+          <input type="text" class="paper-input" id="schedText" maxlength="80" placeholder="일정 내용" autocomplete="off" aria-label="일정 내용">
+          <button type="submit" class="btn">추가</button>
+        </form>
       </section>
+
+      <div class="main-lower">
+
+        <section class="panel notice" aria-label="유안 알림장">
+          <div class="panel-head">
+            <h2 id="noticeTitle">유안 알림장</h2>
+            <span class="notice-tools">
+              <span class="notice-msg" id="noticeMsg" role="status"></span>
+              <button type="button" class="btn tiny notice-save" id="noticeSave" aria-label="오늘의 알림장 저장">저장</button>
+            </span>
+          </div>
+          <textarea class="notice-text" id="noticeText" rows="3" maxlength="400" placeholder="오늘 가족에게 남길 알림을 적어 주세요" aria-label="오늘의 알림장 내용" spellcheck="false"></textarea>
+        </section>
+
+        <section class="panel todo" aria-label="우리 집 할 일">
+          <div class="panel-head">
+            <h2>우리 집 할 일</h2>
+            <span class="panel-note" id="todoCount"></span>
+          </div>
+          <ul class="todo-list" id="todoList"></ul>
+          <button type="button" class="add-toggle" id="todoToggle">+ 할 일 추가</button>
+          <form class="add-form" id="todoForm" hidden>
+            <p class="form-msg" id="todoFormMsg"></p>
+            <input type="text" class="paper-input" id="todoInput" maxlength="80" placeholder="할 일을 적어 주세요" autocomplete="off" aria-label="할 일">
+            <button type="submit" class="btn">추가</button>
+          </form>
+        </section>
+
+      </div>
+
     </div>
-
-    <section class="panel sched" aria-label="이번 주 일정">
-      <div class="panel-head">
-        <h2>이번 주 일정</h2>
-        <span class="panel-note" id="weekNote">12/28 ~ 1/3</span>
-      </div>
-      <div class="cal-grid" id="schedList" role="list" aria-label="이번 주 달력"></div>
-      <button type="button" class="add-toggle" id="schedToggle">+ 일정 추가</button>
-      <form class="add-form" id="schedForm" hidden>
-        <p class="form-msg" id="schedFormMsg"></p>
-        <input type="text" class="paper-input date-input" id="schedDate" maxlength="10" placeholder="12/29" autocomplete="off" aria-label="날짜 (월/일)">
-        <input type="text" class="paper-input" id="schedText" maxlength="80" placeholder="일정 내용" autocomplete="off" aria-label="일정 내용">
-        <button type="submit" class="btn">추가</button>
-      </form>
-    </section>
-
-    <section class="panel todo" aria-label="우리 집 할 일">
-      <div class="panel-head">
-        <h2>우리 집 할 일</h2>
-        <span class="panel-note" id="todoCount"></span>
-      </div>
-      <ul class="todo-list" id="todoList"></ul>
-      <button type="button" class="add-toggle" id="todoToggle">+ 할 일 추가</button>
-      <form class="add-form" id="todoForm" hidden>
-        <p class="form-msg" id="todoFormMsg"></p>
-        <input type="text" class="paper-input" id="todoInput" maxlength="80" placeholder="할 일을 적어 주세요" autocomplete="off" aria-label="할 일">
-        <button type="submit" class="btn">추가</button>
-      </form>
-    </section>
 
   </main>
 
@@ -1204,7 +1259,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     index: 0,
     playing: true,
     timer: null,
-    photoConfirm: false,
+    photoConfirm: '',
     /* 목록 */
     schedule: [],
     todos: [],
@@ -1770,7 +1825,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     bar.appendChild(makeActBtn('confirm-no', id, '아니요', 'mini-btn'));
     return bar;
   }
-  /* ----- 이번 주 달력 (월~일 4열 × 2행) ----- */
+  /* ----- 이번 주 달력 (월~일 7열 × 1행) ----- */
   function scheduleMatchesDate(item, dt) {
     var n = normalizeShort(item.date);
     if (!n) return false;
@@ -1836,21 +1891,13 @@ body.is-locked { overflow: hidden; height: 100%; }
     cell.appendChild(buildCalEvents(items));
     return cell;
   }
-  function buildCalSummary(other) {
-    var cell = el('div', 'cal-cell cal-summary');
-    cell.setAttribute('role', 'listitem');
-    cell.appendChild(el('div', 'cal-sum-k', '이번 주'));
-    var num = el('div', 'cal-sum-n');
-    num.appendChild(document.createTextNode(String(state.schedule.length - other.length)));
-    num.appendChild(el('small', '', '개 일정'));
-    cell.appendChild(num);
-    if (other.length) {
-      var box = el('div', 'cal-sum-other');
-      box.appendChild(el('div', 'cal-sum-k', '다른 날'));
-      box.appendChild(buildCalEvents(other));
-      cell.appendChild(box);
-    }
-    return cell;
+  /* 이번 주(월~일) 밖에 있는 일정이 있을 때만 달력 아래 작은 줄로 보여 준다 */
+  function buildCalOther(other) {
+    var box = el('div', 'cal-other');
+    box.setAttribute('role', 'listitem');
+    box.appendChild(el('span', 'cal-other-k', '다른 날'));
+    box.appendChild(buildCalEvents(other));
+    return box;
   }
   function renderSchedule() {
     var grid = $('schedList');
@@ -1872,7 +1919,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     var wn = $('weekNote');
     if (wn) wn.textContent = calendarRangeLabel(days);
     for (j = 0; j < days.length; j++) grid.appendChild(buildCalCell(days[j], buckets[j], today));
-    grid.appendChild(buildCalSummary(other));
+    if (other.length) grid.appendChild(buildCalOther(other));
   }
   function buildTodoItem(item) {
     var pending = state.pendingDelete && state.pendingDelete.kind === 'todo' && state.pendingDelete.id === item.id;
@@ -1974,14 +2021,15 @@ body.is-locked { overflow: hidden; height: 100%; }
       }
     }
     state.index = newIndex;
-    state.photoConfirm = false;
+    state.photoConfirm = '';
     renderAlbum();
     restartSlideTimer();
   }
   function slideCount() { return state.slides.length; }
+  /* 자동으로 넘어가는 것은 사진이 3장 이상일 때만 (2장은 위아래로 다 보이므로 그대로 둔다) */
   function restartSlideTimer() {
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
-    if (state.playing && slideCount() > 1) {
+    if (state.playing && state.photos.length >= 3) {
       state.timer = setInterval(function () {
         if (document.hidden) return;
         goSlide(state.index + 1);
@@ -1990,19 +2038,21 @@ body.is-locked { overflow: hidden; height: 100%; }
   }
   function goSlide(i) {
     var n = slideCount();
-    if (n < 1) return;
+    if (n < 1 || state.photos.length < 2) return;
     state.index = ((i % n) + n) % n;
-    state.photoConfirm = false;
+    state.photoConfirm = '';
     renderAlbum();
     restartSlideTimer();
   }
-  function renderAlbum() {
-    var slides = state.slides;
-    var n = slides.length;
-    if (!n) return;
-    if (state.index >= n) state.index = 0;
-    var slide = slides[state.index];
-    var frame = $('photoFrame');
+  /* 아래 칸에 보여 줄 사진: 사진이 2장 이상이면 다음 사진, 1장이면 사진 추가 안내 그림 */
+  function belowSlide() {
+    var n = state.slides.length;
+    if (state.photos.length === 0) return state.slides.length > 1 ? state.slides[1] : state.slides[0];
+    if (n >= 2) return state.slides[(state.index + 1) % n];
+    return PLACEHOLDERS[1];
+  }
+  function isRealSlide(s) { return !!(s && !s.placeholder); }
+  function fillPhotoFrame(frame, slide) {
     clear(frame);
     frame.className = 'photo-frame';
     if (slide.placeholder) {
@@ -2017,16 +2067,43 @@ body.is-locked { overflow: hidden; height: 100%; }
     // 부드럽게 나타나기
     void frame.offsetWidth;
     frame.className = 'photo-frame fade';
+  }
+  function renderAlbum() {
+    var slides = state.slides;
+    var n = slides.length;
+    if (!n) return;
+    if (state.index >= n) state.index = 0;
+    var top = slides[state.index];
+    var bottom = belowSlide();
+    var real = state.photos.length;
+    var bottomReal = (real >= 2) && isRealSlide(bottom);
 
-    $('caption').textContent = slide.placeholder ? slide.caption : (slide.caption || '우리 가족의 한 장면');
-    $('albumCount').textContent = (state.index + 1) + ' / ' + n;
+    fillPhotoFrame($('photoFrame'), top);
+    fillPhotoFrame($('photoFrameNext'), bottom);
 
-    var canDelete = !slide.placeholder && state.canEdit && !state.uploading;
-    $('photoDel').hidden = !canDelete || state.photoConfirm;
-    $('photoConfirm').hidden = !state.photoConfirm;
+    // 각 칸의 순번 배지: 위 1/2, 아래 2/2
+    $('photoIdxTop').textContent = real ? ((state.index + 1) + '/' + real) : '';
+    $('photoIdxBottom').textContent = bottomReal ? (((state.index + 1) % real + 1) + '/' + real) : '';
 
-    var multi = n > 1;
+    $('caption').textContent = top.placeholder ? top.caption : (top.caption || '우리 가족의 한 장면');
+    $('albumCount').textContent = real ? ((state.index + 1) + ' / ' + real) : '';
+
+    var editable = state.canEdit && !state.uploading;
+    var confirmId = state.photoConfirm || '';
+    var topCanDel = editable && isRealSlide(top);
+    var botCanDel = editable && isRealSlide(bottom);
+    $('photoDel').hidden = !topCanDel || confirmId === top.id;
+    $('photoConfirm').hidden = !(topCanDel && confirmId === top.id);
+    $('photoDelNext').hidden = !botCanDel || confirmId === bottom.id;
+    $('photoConfirmNext').hidden = !(botCanDel && confirmId === bottom.id);
+
+    // 사진이 없거나 1장일 때 아래 칸은 '사진 추가' 안내 칸
+    var hint = !!bottom.placeholder && bottom.key === 'add';
+    $('slotBottom').className = 'pol-slot pol-bottom' + (hint ? ' is-add-hint' : '');
+
+    var multi = real >= 2;
     $('albumControls').hidden = !multi;
+    $('playBtn').hidden = real < 3;
     $('playBtn').className = 'ctrl play' + (state.playing ? '' : ' is-paused');
     $('playBtn').setAttribute('aria-label', state.playing ? '일시정지' : '재생');
 
@@ -2035,7 +2112,7 @@ body.is-locked { overflow: hidden; height: 100%; }
   function renderThumbs() {
     var box = $('thumbs');
     clear(box);
-    if (state.slides.length < 2) { box.hidden = true; return; }
+    if (state.photos.length < 2) { box.hidden = true; return; }
     box.hidden = false;
     for (var i = 0; i < state.slides.length; i++) {
       (function (i) {
@@ -2183,7 +2260,7 @@ body.is-locked { overflow: hidden; height: 100%; }
         okCount++;
         setPhotos(state.board.photos);
         state.index = state.slides.length - 1;
-        state.photoConfirm = false;
+        state.photoConfirm = '';
         renderAlbum();
         restartSlideTimer();
         next();
@@ -2201,10 +2278,25 @@ body.is-locked { overflow: hidden; height: 100%; }
       if (state.board.photos[i].id !== id) rest.push(state.board.photos[i]);
     }
     state.board.photos = rest;
-    state.photoConfirm = false;
+    state.photoConfirm = '';
     setPhotos(rest);
     showAlbumMsg('사진을 앨범에서 뗐어요.', 3000);
     commitLocal('photo');
+  }
+  /* 위·아래 두 칸 중 어느 사진을 지우려는지 (state.photoConfirm = 사진 id) */
+  function askPhotoDelete(slide) {
+    if (!slide || slide.placeholder || !slide.id) return;
+    if (!state.canEdit) { showReadOnlyMsg(); return; }
+    state.photoConfirm = slide.id;
+    renderAlbum();
+  }
+  function onAddPhotoClick() {
+    if (!state.canEdit) { showReadOnlyMsg(); return; }
+    if (state.board.photos.length >= PHOTO_MAX) {
+      showAlbumMsg('사진은 ' + PHOTO_MAX + '장까지 붙일 수 있어요. 하나를 지우고 다시 올려 주세요.', 4000);
+      return;
+    }
+    $('fileInput').click();
   }
 
 
@@ -2503,26 +2595,27 @@ body.is-locked { overflow: hidden; height: 100%; }
       restartSlideTimer();
       renderAlbum();
     });
-    $('photoDel').addEventListener('click', function () {
-      if (!state.canEdit) { showReadOnlyMsg(); return; }
-      state.photoConfirm = true;
+    $('photoDel').addEventListener('click', function () { askPhotoDelete(state.slides[state.index]); });
+    $('photoDelNext').addEventListener('click', function () { askPhotoDelete(belowSlide()); });
+    $('photoDelNo').addEventListener('click', function () {
+      state.photoConfirm = '';
       renderAlbum();
     });
-    $('photoDelNo').addEventListener('click', function () {
-      state.photoConfirm = false;
+    $('photoDelNoNext').addEventListener('click', function () {
+      state.photoConfirm = '';
       renderAlbum();
     });
     $('photoDelYes').addEventListener('click', function () {
-      var slide = state.slides[state.index];
-      if (slide && slide.id) deletePhoto(slide.id);
+      if (state.photoConfirm) deletePhoto(state.photoConfirm);
     });
-    $('addPhotoBtn').addEventListener('click', function () {
+    $('photoDelYesNext').addEventListener('click', function () {
+      if (state.photoConfirm) deletePhoto(state.photoConfirm);
+    });
+    $('addPhotoBtn').addEventListener('click', onAddPhotoClick);
+    $('slotBottom').addEventListener('click', function () {
+      if (!/(^|\s)is-add-hint(\s|$)/.test($('slotBottom').className)) return;
       if (!state.canEdit) { showReadOnlyMsg(); return; }
-      if (state.board.photos.length >= PHOTO_MAX) {
-        showAlbumMsg('사진은 ' + PHOTO_MAX + '장까지 붙일 수 있어요. 하나를 지우고 다시 올려 주세요.', 4000);
-        return;
-      }
-      $('fileInput').click();
+      onAddPhotoClick();
     });
     $('fileInput').addEventListener('change', onFilesChosen);
     $('refreshBtn').addEventListener('click', onRefreshWeather);
