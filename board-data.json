@@ -1,21 +1,9 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T13:42:03.236Z",
+  "updated_at": "2026-12-27T13:42:05.279Z",
   "notice": "•",
   "schedules": [],
   "todos": [
-    {
-      "id": "sticker",
-      "text": "솜선배 라인 스티커 업로드 & 페이팔 인증",
-      "done": false,
-      "order": 30
-    },
-    {
-      "id": "haru",
-      "text": "HARU TIMES 인쇄하기",
-      "done": false,
-      "order": 40
-    },
     {
       "id": "travel",
       "text": "2월 말 여행지 고르기",
