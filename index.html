@@ -1809,12 +1809,14 @@ body.is-locked { overflow: hidden; height: 100%; }
       var lon = Math.round(pos.coords.longitude * 10000) / 10000;
       writeGeoCache(lat, lon);
       var prev = state.loc;
-      var moved = !prev || prev.source !== 'geo' || Math.abs(prev.lat - lat) > 0.002 || Math.abs(prev.lon - lon) > 0.002;
+      var moved;
+      if (prev && prev.source === 'geo') moved = Math.abs(prev.lat - lat) > 0.002 || Math.abs(prev.lon - lon) > 0.002;
+      else moved = !(prev && prev.source === 'seoul' && Math.abs(lat - SEOUL_LAT) <= 0.002 && Math.abs(lon - SEOUL_LON) <= 0.002);
       var name = readGeoName(lat, lon);
       state.loc = { lat: lat, lon: lon, label: '📍 ' + (name || '현재 위치'), source: 'geo' };
       renderWeatherAge();
       resolveGeoName(lat, lon);
-      if (m || moved || !state.weather) loadWeather(m);
+      if (m || moved || (!state.weather && !state.refreshing)) loadWeather(m);
     };
     var onErr = function () {
       if (done) return;
