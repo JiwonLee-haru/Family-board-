@@ -1,16 +1,8 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T13:40:34.141Z",
+  "updated_at": "2026-12-27T13:40:35.780Z",
   "notice": "• 오늘 오후 눈 예보, 외출 시 우산 챙기기\n• 아침·저녁 어깨 약 챙겨 먹기",
-  "schedules": [
-    {
-      "id": "fri",
-      "date": "1/1",
-      "day": "금",
-      "text": "새해 첫날",
-      "order": 40
-    }
-  ],
+  "schedules": [],
   "todos": [
     {
       "id": "med",
