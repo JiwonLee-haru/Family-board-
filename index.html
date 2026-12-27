@@ -158,15 +158,31 @@ button { font-family: inherit; }
 .clock { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 44px; line-height: 1.02; color: var(--ink); white-space: nowrap; }
 .clock .sec { font-size: 20px; color: var(--ink-soft); margin-left: 1px; }
 
-.weather-box { min-width: 0; }
-.w-now { display: flex; align-items: center; }
-.w-icon { font-size: 38px; line-height: 1; margin-right: 8px; }
-.w-temp { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 40px; line-height: 1; margin-right: 10px; color: var(--ink); white-space: nowrap; }
-.w-meta { min-width: 0; flex: 1 1 auto; }
-.w-cond { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
-.w-sub { font-size: 13px; color: var(--ink-soft); line-height: 1.38; margin-top: 1px; }
+/* 3일 날씨 (오늘 · 내일 · 모레) */
+.weather-box { min-width: 0; display: -webkit-box; display: flex; -webkit-align-items: stretch; align-items: stretch; }
+.w-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 6px; -webkit-box-flex: 1; flex: 1 1 auto; min-width: 0; }
+.w-day {
+  min-width: 0; overflow: hidden; padding: 5px 9px 4px; border-radius: 10px;
+  background: var(--paper-lo); border: 1px solid var(--edge);
+}
+.w-day.is-today { background: var(--paper); border-color: var(--oak); }
+.w-day-head { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; line-height: 1.25; color: var(--ink-soft); white-space: nowrap; }
+.w-day-name { font-weight: 700; color: var(--ink); }
+.w-day.is-today .w-day-name { color: var(--accent); }
+.w-day-date { font-size: 11px; color: var(--ink-soft); margin-left: 4px; }
+.w-day-main { display: flex; align-items: baseline; margin-top: 1px; white-space: nowrap; }
+.w-day-icon { font-size: 20px; line-height: 1; margin-right: 4px; -webkit-align-self: center; align-self: center; }
+.w-day-temp { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 22px; line-height: 1.05; color: var(--ink); margin-right: 5px; }
+.w-day:not(.is-today) .w-day-temp { font-size: 14px; }
+.w-day-range { font-size: 11px; line-height: 1.25; color: var(--ink-soft); }
+.w-day-bot { display: flex; align-items: center; justify-content: space-between; margin-top: 1px; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.w-day-cond { font-weight: 700; color: var(--ink); }
+.w-day-cond.is-wet { color: var(--accent); }
+.w-day-precip { color: var(--ink-soft); }
+.w-day-precip.is-wet { padding: 0 5px; border-radius: 7px; background: var(--accent-wash); color: var(--accent); font-weight: 700; }
 .w-refresh {
-  flex: 0 0 auto; width: 44px; height: 44px; margin-left: 6px; padding: 0;
+  flex: 0 0 auto; -webkit-align-self: center; align-self: center;
+  width: 44px; height: 44px; margin-left: 6px; padding: 0;
   border-radius: 50%; border: 1.5px solid var(--edge); background: var(--paper-lo); color: var(--ink); cursor: pointer;
   box-shadow: 0 2px 0 var(--edge);
 }
@@ -175,21 +191,6 @@ button { font-family: inherit; }
 .w-refresh.spinning svg { -webkit-animation: spin 0.9s linear infinite; animation: spin 0.9s linear infinite; }
 @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
 @keyframes spin { to { transform: rotate(360deg); } }
-.w-snow {
-  display: inline-block; margin-top: 5px; padding: 3px 10px 3px 8px;
-  background: var(--accent-wash); color: var(--accent);
-  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 14.5px; line-height: 1.35; border-radius: 10px;
-}
-.w-hours { display: flex; flex-wrap: wrap; margin: 5px -3px 0; }
-.h-chip {
-  display: inline-flex; align-items: center; margin: 2px 3px; padding: 2px 7px;
-  border-radius: 9px; background: var(--paper-lo); border: 1px solid var(--edge);
-  font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); white-space: nowrap;
-}
-.h-chip .h-time { margin-right: 3px; }
-.h-chip .h-ico { margin-right: 3px; font-size: 13px; }
-.h-chip .h-chance { font-weight: 700; color: var(--ink); }
-.h-chip .h-chance.hi { color: var(--accent); }
 
 .air-box { min-width: 0; }
 .air-chips { display: flex; flex-wrap: wrap; margin: 0 -3px; }
@@ -209,12 +210,12 @@ button { font-family: inherit; }
 .attr { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
 .attr a, .foot a { color: var(--ink-soft); text-decoration: underline; }
 
-/* ---------- 본문: 앨범 · 일정 · 할 일 (쪽지 세 장) ---------- */
+/* ---------- 본문: 위에서 아래로 3단 (이번 주 일정 → 알림장·할 일 → 앨범) ---------- */
 .board {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-gap: 14px 13px;
-  align-items: start;
+  align-items: stretch;
   -webkit-box-flex: 1;
   flex: 1 0 auto;
 }
@@ -255,8 +256,9 @@ button { font-family: inherit; }
 }
 .panel-note { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
 
-/* ---------- 앨범 (1:1 정사각형 사진이 위아래 두 칸) ---------- */
+/* ---------- 앨범 (1:1 정사각형 사진 두 칸 — 좁은 화면은 위아래, 넓은 화면은 가로 나란히) ---------- */
 .album-count { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 15px; color: var(--ink-soft); }
+.album-line { display: flex; flex-direction: column-reverse; align-items: center; min-width: 0; }
 .polaroid { position: relative; width: 100%; max-width: 322px; margin: 8px auto 4px; }
 .pol-slot {
   position: relative; width: 100%; max-width: 300px; margin: 0 auto;
@@ -311,6 +313,7 @@ button { font-family: inherit; }
 .btn.on-dark { background: transparent; border-color: rgba(255, 248, 236, 0.75); color: #fff8ec; box-shadow: none; }
 
 .album-controls { display: flex; align-items: center; justify-content: center; margin: 8px 0 2px; }
+.album-line .album-controls { margin: 8px 0 2px; }
 .ctrl {
   width: 48px; height: 44px; margin: 0 4px; padding: 0;
   border: 1.5px solid var(--edge); border-radius: 12px;
@@ -511,6 +514,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
 @-webkit-keyframes stampIn { 0% { -webkit-transform: rotate(-11deg) scale(1.9); opacity: 0; } 100% { -webkit-transform: rotate(-11deg) scale(1); opacity: 0.88; } }
 @keyframes stampIn { 0% { transform: rotate(-11deg) scale(1.9); opacity: 0; } 100% { transform: rotate(-11deg) scale(1); opacity: 0.88; } }
 .empty-note { padding: 10px 2px; font-size: 14px; color: var(--ink-soft); }
+.main-lower { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 14px 13px; align-items: stretch; min-height: 0; }
 
 /* ---------- 하단 ---------- */
 .foot {
@@ -518,8 +522,6 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   margin: 10px 4px 2px;
   font-size: 12.5px; line-height: 1.5; color: var(--ink-soft);
 }
-.main-col { display: flex; flex-direction: column; min-width: 0; }
-.main-lower { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 14px 13px; margin-top: 14px; }
 .foot-msg { color: var(--accent); margin: 0 0 0 8px; }
 .foot-info { margin-left: 8px; }
 
@@ -528,124 +530,160 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .top { grid-template-columns: auto minmax(0, 1fr); }
   .air-box { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .air-box .attr { margin-left: auto; }
-  .board {
-    grid-template-columns: 228px minmax(0, 1fr);
-    grid-template-areas: "album main";
-    align-items: stretch;
-  }
-  .album { grid-area: album; }
-  .main-col { grid-area: main; }
   .main-lower { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .cal-grid { min-width: 0; grid-gap: 4px; }
   .cal-pill { font-size: 10.5px; padding: 3px 3px; letter-spacing: -0.03em; }
 }
 
-/* 아이패드 가로(1024px 안팎): 좌측 좁은 앨범 열(정사각형 사진 2장) + 우측 메인(위 일정 한 줄, 아래 알림장·할 일) */
+/* 아이패드 가로(1024px 안팎): 위에서 아래로 3단 전체 폭 — 1단 일정(월~일 한 줄), 2단 알림장·할 일, 3단 앨범(사진 두 장 가로 나란히) */
 @media (min-width: 900px) {
   .top { grid-template-columns: auto minmax(0, 1fr) auto; grid-gap: 4px 14px; margin: 0 2px 10px; }
   .air-box { grid-column: auto; display: block; text-align: right; }
   .air-chips { justify-content: flex-end; }
   .clock { font-size: 44px; }
-  .w-temp { font-size: 40px; }
   .board {
-    grid-template-columns: 222px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: "album main";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: stretch;
     align-content: stretch;
     min-height: 0;
     flex: 1 1 auto;
   }
-  .album { min-height: 0; }
-  .main-col { min-height: 0; }
-  .main-col > .sched { flex: 0 0 auto; }
-  .main-lower { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  .main-lower { min-height: 0; align-items: stretch; }
   .cal-grid { min-width: 0; grid-gap: 5px; }
   .cal-pill { font-size: 11.5px; padding: 4px 5px; letter-spacing: 0; }
   .panel { display: flex; flex-direction: column; min-height: 0; }
   .panel-head, .add-toggle, .add-form, .notice-tools { flex: 0 0 auto; }
   .notice-text { flex: 1 1 auto; min-height: 0; }
   .todo-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  /* 3단 앨범: 왼쪽에 제목·컨트롤·캡션, 오른쪽에 1:1 정사각형 사진 두 장 가로 나란히 */
+  .album {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "head photos" "line photos" "thumbs photos" "add photos" "msg photos";
+    align-items: center;
+    align-content: center;
+    grid-gap: 6px 18px;
+  }
+  .album-head { grid-area: head; }
+  .album-line { grid-area: line; flex-direction: row; align-items: center; }
+  .thumbs { grid-area: thumbs; }
+  .album-add { grid-area: add; }
+  .album-msg { grid-area: msg; }
+  .polaroid { grid-area: photos; display: flex; flex-direction: row; align-items: center; width: auto; max-width: none; margin: 0; }
+  .pol-slot { flex: 0 0 auto; width: 230px; max-width: none; margin: 0; -webkit-transform: none; transform: none; }
+  .pol-slot + .pol-slot { margin-top: 0; margin-left: 8px; -webkit-transform: none; transform: none; }
 }
 
-/* 아이패드 사파리 가로 뷰포트(1024×660 ~ 1024×768, 큰 아이패드 가로 포함): 스크롤 없이 한 화면에 */
+/* 아이패드 사파리 가로 뷰포트(1024×620 ~ 1024×768, 큰 아이패드 가로 포함): 스크롤 없이 한 화면에 */
 @media (min-width: 900px) and (max-height: 900px) {
   html { height: 100%; }
   body {
     min-height: 100%; height: 100%; max-height: 100%;
-    padding: 5px 6px 5px;
-    padding-bottom: calc(5px + constant(safe-area-inset-bottom));
-    padding-bottom: calc(5px + env(safe-area-inset-bottom));
+    padding: 4px 6px 4px;
+    padding-bottom: calc(4px + constant(safe-area-inset-bottom));
+    padding-bottom: calc(4px + env(safe-area-inset-bottom));
   }
-  .mat { height: 100%; min-height: 0; padding: 7px 10px 5px; border-radius: 16px; }
-  .top { margin: 0 2px 6px; grid-gap: 2px 12px; }
-  .date-line { font-size: 13px; }
-  .clock { font-size: 38px; }
-  .clock .sec { font-size: 16px; }
-  .weather-box { display: flex; flex-wrap: wrap; align-items: center; }
-  .w-now { flex: 0 0 100%; }
-  .w-icon { font-size: 30px; margin-right: 6px; }
-  .w-temp { font-size: 35px; margin-right: 8px; }
-  .w-cond { font-size: 14px; }
-  .w-sub { font-size: 12px; }
-  .w-snow { margin: 2px 8px 0 0; padding: 2px 8px; font-size: 12.5px; }
-  .w-hours { flex: 1 1 auto; margin: 2px -3px 0; }
-  .h-chip { margin: 1px 3px; padding: 1px 6px; font-size: 12px; }
-  .air-chip { padding: 2px 8px; font-size: 12px; }
-  .air-station { margin: 2px 3px 1px; font-size: 11.5px; }
-  .attr { font-size: 11.5px; }
-  .board { grid-gap: 12px 11px; grid-template-columns: 220px minmax(0, 1fr); }
-  .main-lower { grid-gap: 12px 11px; margin-top: 12px; }
-  .panel { padding: 6px 10px 5px; }
+  .mat { height: 100%; min-height: 0; padding: 6px 10px 4px; border-radius: 16px; }
+  .top { margin: 0 2px 4px; grid-gap: 1px 10px; }
+  .date-line { font-size: 12px; line-height: 1.2; }
+  .clock { font-size: 34px; }
+  .clock .sec { font-size: 14px; }
+  /* 3일 날씨 카드: 오늘 · 내일 · 모레 */
+  .w-days { grid-gap: 5px; }
+  .w-day { padding: 3px 8px 3px; border-radius: 9px; }
+  .w-day-head { font-size: 11.5px; line-height: 1.2; }
+  .w-day-date { font-size: 10.5px; }
+  .w-day-main { margin-top: 0; }
+  .w-day-icon { font-size: 18px; margin-right: 3px; }
+  .w-day-temp { font-size: 21px; margin-right: 4px; }
+  .w-day:not(.is-today) .w-day-temp { font-size: 13.5px; }
+  .w-day-range { font-size: 10.5px; }
+  .w-day-bot { margin-top: 0; font-size: 11.5px; line-height: 1.25; }
+  .w-day-precip.is-wet { padding: 0 5px; }
+  .w-refresh { width: 38px; height: 38px; margin-left: 5px; }
+  .w-refresh svg { width: 18px; height: 18px; }
+  .air-chips { margin: 0 -2px; }
+  .air-chip { padding: 1px 7px; font-size: 11.5px; line-height: 1.4; }
+  .air-station { margin: 1px 3px 0; font-size: 11px; }
+  .attr { font-size: 11px; line-height: 1.35; }
+  .board { grid-gap: 8px 10px; }
+  .panel { padding: 5px 10px 5px; }
   .panel-head { margin-bottom: 0; }
-  .panel h2 { font-size: 17.5px; line-height: 1.15; }
-  .panel-note { font-size: 12.5px; }
-  /* 좌측 앨범 열: 1:1 정사각형 사진 두 장이 위아래로 꼭 맞게 */
-  .album { padding: 4px 9px 4px; }
+  .panel h2 { font-size: 17px; line-height: 1.15; }
+  .panel-note { font-size: 12px; }
+  /* 1단: 전체 폭 월~일 한 줄 달력 (편집 모드의 '+ 일정 추가'는 헤더 오른쪽에 컴팩트하게) */
+  .sched { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head toggle" "cal cal" "form form"; align-items: center; }
+  .sched > .panel-head { grid-area: head; }
+  .sched > .cal-scroll { grid-area: cal; }
+  .sched > .add-toggle { grid-area: toggle; width: auto; height: 26px; margin: 0 0 0 8px; padding: 0 10px; font-size: 12.5px; border-radius: 9px; }
+  .sched > .add-form { grid-area: form; margin-top: 4px; }
+  .cal-grid { grid-gap: 4px; margin-top: 2px; min-width: 0; }
+  .cal-cell { min-height: 0; padding: 2px 5px 3px; border-radius: 8px; }
+  .cal-cell.is-today { padding: 1px 4px 2px; }
+  .cal-date-row { min-height: 13px; }
+  .cal-date { font-size: 10.5px; }
+  .cal-today { padding: 0 5px; font-size: 10px; line-height: 13px; }
+  .cal-num { font-size: 18px; }
+  .cal-dow { padding: 0 4px; font-size: 10.5px; line-height: 13px; }
+  .cal-events { margin-top: 2px; }
+  .cal-pill { font-size: 11.5px; padding: 2px 4px; margin-bottom: 3px; letter-spacing: -0.02em; }
+  .cal-pill.is-static { padding: 2px 5px; }
+  button.cal-pill { min-height: 38px; }
+  .cal-confirm .mini-btn { height: 38px; }
+  .cal-other .cal-pill { font-size: 10.5px; }
+  /* 2단: 알림장 · 할 일 */
+  .main-lower { grid-gap: 8px 10px; }
+  .notice { padding: 5px 10px 5px; }
+  .notice-save { height: 28px; min-width: 46px; padding: 0 10px; font-size: 13px; border-radius: 9px; }
+  .notice-msg { font-size: 12px; }
+  .notice-text { font-size: 15.5px; line-height: 1.45; margin-top: 0; }
+  .todo-list { margin-top: 0; }
+  .todo-main { min-height: 32px; padding: 2px 2px; font-size: 14.5px; }
+  .checkbox { width: 22px; height: 22px; margin-right: 8px; border-width: 2px; border-radius: 7px; }
+  .todo-item.done .checkbox::after { left: 4px; top: 1px; width: 8px; height: 13px; border-width: 0 2.5px 2.5px 0; }
+  .todo-item.done .todo-main { padding-right: 40px; }
+  .stamp { width: 38px; height: 38px; margin-top: -19px; padding-top: 8px; font-size: 13px; }
+  .icon-btn { width: 38px; height: 38px; font-size: 20px; line-height: 38px; }
+  .add-toggle { height: 30px; margin-top: 3px; font-size: 13.5px; border-radius: 9px; }
+  .add-form { margin-top: 3px; }
+  .add-form .paper-input { height: 32px; font-size: 13px; margin-bottom: 4px; }
+  .add-form .date-input { flex: 0 0 70px; width: 70px; }
+  .add-form .btn { height: 32px; font-size: 13px; }
+  .form-msg { font-size: 12px; margin-bottom: 2px; }
+  .empty-note { padding: 6px 2px; font-size: 13px; }
+  /* 3단: 전체 폭 앨범 — 1:1 정사각형 사진 두 장 가로 나란히 + 캡션·컨트롤 한 줄 */
+  .album { padding: 5px 12px 5px; grid-gap: 4px 16px; }
   .album .panel-head { margin-bottom: 0; }
   .album .panel-head h2 { font-size: 16.5px; }
   .album-count { font-size: 13px; }
-  .polaroid { display: block; max-width: none; margin: 0; }
-  .pol-slot { max-width: none; padding: 2px 5px 4px; -webkit-transform: none; transform: none;
+  .pol-slot { width: 234px; padding: 2px 5px 4px; border-radius: 3px;
     box-shadow: 0 1px 0 rgba(120, 84, 44, 0.16), 0 5px 10px var(--shadow); }
-  .pol-slot + .pol-slot { margin-top: 4px; -webkit-transform: none; transform: none; }
   .photo-idx { left: 4px; bottom: 4px; padding: 0 5px; font-size: 10.5px; line-height: 15px; }
-  .photo-del { top: 4px; right: 4px; width: 36px; height: 36px; font-size: 20px; line-height: 36px; }
-  .photo-confirm { padding: 6px; font-size: 12.5px; }
-  .photo-confirm .confirm-text { margin-bottom: 5px; }
-  .photo-confirm .btn { height: 36px; padding: 0 10px; font-size: 13px; }
-  .caption { display: block; min-height: 0; max-height: 21px; padding: 2px 2px 0;
-    font-size: 15px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
-  .album-controls { margin: 1px 0 0; }
-  .ctrl { width: 46px; height: 36px; margin: 0 3px; border-radius: 10px; }
+  .photo-del { top: 4px; right: 4px; width: 32px; height: 32px; font-size: 18px; line-height: 32px; }
+  .photo-confirm { padding: 6px; font-size: 12px; }
+  .photo-confirm .confirm-text { margin-bottom: 4px; }
+  .photo-confirm .btn { height: 32px; padding: 0 10px; font-size: 12.5px; margin: 0 3px; }
+  .album-line { min-width: 0; }
+  .album-line .album-controls { margin: 0; justify-content: flex-start; flex: 0 0 auto; }
+  .ctrl { width: 40px; height: 32px; margin: 0 3px 0 0; border-radius: 9px; }
+  .ctrl.play { width: 46px; }
+  .ctrl svg { width: 17px; height: 17px; }
+  .caption { flex: 1 1 auto; display: block; min-height: 0; max-height: none; padding: 0 6px; margin-left: 4px;
+    font-size: 20px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
   .thumbs { display: none; }
-  .album-add { margin-top: 2px; }
-  .album-add .caption-input { height: 36px; padding: 0 7px; margin-right: 4px; font-size: 13px; }
-  .album-add .btn.add-btn { height: 36px; padding: 0 8px; font-size: 13.5px; }
+  .album-add { margin-top: 0; }
+  .album-add .caption-input { height: 32px; padding: 0 8px; margin-right: 4px; font-size: 13px; }
+  .album-add .btn.add-btn { height: 32px; padding: 0 10px; font-size: 13px; }
   .album-msg {
-    position: absolute; left: 8px; right: 8px; bottom: 4px; margin: 0; padding: 3px 7px; font-size: 12px;
+    position: absolute; left: 50%; right: auto; bottom: 4px; max-width: 90%; margin: 0; padding: 3px 9px; font-size: 12px;
+    -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     background: var(--paper); border: 1px solid var(--edge); border-radius: 8px;
   }
   .album-msg:empty { display: none; }
-  /* 우측 위: 월~일 7열 한 줄 달력 */
-  .cal-grid { grid-gap: 4px; margin-top: 3px; min-width: 0; }
-  .cal-cell { min-height: 0; padding: 3px 4px 4px; border-radius: 8px; }
-  .cal-cell.is-today { padding: 2px 3px 3px; }
-  .cal-date { font-size: 10.5px; }
-  .cal-today { padding: 0 5px; font-size: 10px; line-height: 14px; }
-  .cal-num { font-size: 19px; }
-  .cal-dow { padding: 0 4px; font-size: 11px; line-height: 14px; }
-  .cal-events { margin-top: 3px; }
-  .cal-pill { font-size: 11.5px; padding: 3px 4px; margin-bottom: 3px; letter-spacing: -0.02em; }
-  .cal-other .cal-pill { font-size: 10.5px; }
-  /* 우측 아래: 알림장 · 할 일 */
-  .notice { padding: 5px 10px 5px; }
-  .notice-text { font-size: 16px; line-height: 1.45; margin-top: 0; }
-  .todo-main { min-height: 40px; padding: 3px 2px; font-size: 15px; }
-  .add-toggle { height: 38px; margin-top: 4px; font-size: 14.5px; }
-  .add-form .paper-input { height: 38px; font-size: 13.5px; }
-  .add-form .btn { height: 38px; font-size: 14px; }
-  .foot { margin: 2px 4px 0; font-size: 11.5px; }
+  .foot { margin: 1px 4px 0; font-size: 11px; line-height: 1.35; }
+  .foot .sync-btn { height: 24px; padding: 0 8px; font-size: 11px; border-radius: 8px; }
 }
 
 /* ---------- 동기화 상태 · ⚙️ 동기화 설정 버튼 ---------- */
@@ -766,11 +804,26 @@ body.is-locked { overflow: hidden; height: 100%; }
   /* 폰에서도 사진 두 장이 화면을 다 차지하지 않게 조금 작게 */
   .pol-slot { max-width: 240px; }
   .pol-slot + .pol-slot { margin-top: 12px; }
+  .w-days { grid-gap: 3px; }
+  .w-day { padding: 3px 5px 3px; border-radius: 8px; }
+  .w-day-head { font-size: 10.5px; }
+  .w-day-date { font-size: 9.5px; margin-left: 2px; }
+  .w-day-icon { font-size: 15px; margin-right: 2px; }
+  .w-day-temp { font-size: 17px; margin-right: 3px; }
+  .w-day:not(.is-today) .w-day-temp { font-size: 11.5px; }
+  .w-day-range { font-size: 9.5px; }
+  .w-day-bot { font-size: 10.5px; }
+  .w-refresh { width: 36px; height: 36px; margin-left: 4px; }
+  .w-refresh svg { width: 17px; height: 17px; }
 }
 @media (max-width: 400px) {
   .clock { font-size: 40px; }
-  .w-temp { font-size: 36px; }
-  .w-icon { font-size: 34px; }
+  .w-day { padding: 2px 4px 2px; }
+  .w-day-head { font-size: 10px; }
+  .w-day-date { display: none; }
+  .w-day:not(.is-today) .w-day-temp { font-size: 11px; }
+  .w-day-range { font-size: 9px; }
+  .w-day-bot { font-size: 10px; }
 }
 </style>
 </head>
@@ -783,20 +836,27 @@ body.is-locked { overflow: hidden; height: 100%; }
       <div class="clock"><span id="clockHM">--:--</span><span class="sec" id="clockSec">:--</span></div>
     </div>
 
-    <div class="weather-box" aria-label="서울 날씨">
-      <div class="w-now">
-        <span class="w-icon" id="wIcon" aria-hidden="true">🌡️</span>
-        <span class="w-temp" id="wTemp">--°</span>
-        <div class="w-meta">
-          <div class="w-cond" id="wCond">서울 날씨를 불러오는 중…</div>
-          <div class="w-sub" id="wSub"></div>
+    <div class="weather-box" aria-label="현재 위치 날씨">
+      <div class="w-days" id="wDays">
+        <div class="w-day is-today" id="wDay0">
+          <div class="w-day-head"><span class="w-day-name" id="wDayName0">오늘</span><span class="w-day-date" id="wDayDate0"></span></div>
+          <div class="w-day-main"><span class="w-day-icon" id="wDayIcon0" aria-hidden="true">🌡️</span><span class="w-day-temp" id="wDayTemp0">--°</span><span class="w-day-range" id="wDayRange0"></span></div>
+          <div class="w-day-bot"><span class="w-day-cond" id="wDayCond0">날씨를 불러오는 중…</span><span class="w-day-precip" id="wDayPrecip0"></span></div>
         </div>
-        <button type="button" class="w-refresh" id="refreshBtn" aria-label="날씨 새로고침">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.35-5.65" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+        <div class="w-day" id="wDay1">
+          <div class="w-day-head"><span class="w-day-name" id="wDayName1">내일</span><span class="w-day-date" id="wDayDate1"></span></div>
+          <div class="w-day-main"><span class="w-day-icon" id="wDayIcon1" aria-hidden="true">🌡️</span><span class="w-day-temp" id="wDayTemp1">--°</span><span class="w-day-range" id="wDayRange1"></span></div>
+          <div class="w-day-bot"><span class="w-day-cond" id="wDayCond1">예보 준비 중…</span><span class="w-day-precip" id="wDayPrecip1"></span></div>
+        </div>
+        <div class="w-day" id="wDay2">
+          <div class="w-day-head"><span class="w-day-name" id="wDayName2">모레</span><span class="w-day-date" id="wDayDate2"></span></div>
+          <div class="w-day-main"><span class="w-day-icon" id="wDayIcon2" aria-hidden="true">🌡️</span><span class="w-day-temp" id="wDayTemp2">--°</span><span class="w-day-range" id="wDayRange2"></span></div>
+          <div class="w-day-bot"><span class="w-day-cond" id="wDayCond2">예보 준비 중…</span><span class="w-day-precip" id="wDayPrecip2"></span></div>
+        </div>
       </div>
-      <div class="w-snow" id="wSnow" hidden></div>
-      <div class="w-hours" id="wHours"></div>
+      <button type="button" class="w-refresh" id="refreshBtn" aria-label="날씨 새로고침">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.35-5.65" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </div>
 
     <div class="air-box" aria-label="미세먼지">
@@ -810,9 +870,57 @@ body.is-locked { overflow: hidden; height: 100%; }
 
   <main class="board">
 
-    <!-- 좌측 좁은 열: 1:1 정사각형 사진 두 장이 위아래 -->
-    <section class="panel album" aria-label="우리 집 앨범">
+    <!-- 1단 (전체 폭): 이번 주 일정 — 월~일 7열 한 줄 달력 -->
+    <section class="panel sched" aria-label="이번 주 일정">
       <div class="panel-head">
+        <h2>이번 주 일정</h2>
+        <span class="panel-note" id="weekNote">12/28 ~ 1/3</span>
+      </div>
+      <div class="cal-scroll">
+        <div class="cal-grid" id="schedList" role="list" aria-label="이번 주 달력"></div>
+      </div>
+      <button type="button" class="add-toggle" id="schedToggle">+ 일정 추가</button>
+      <form class="add-form" id="schedForm" hidden>
+        <p class="form-msg" id="schedFormMsg"></p>
+        <input type="text" class="paper-input date-input" id="schedDate" maxlength="10" placeholder="12/29" autocomplete="off" aria-label="날짜 (월/일)">
+        <input type="text" class="paper-input" id="schedText" maxlength="80" placeholder="일정 내용" autocomplete="off" aria-label="일정 내용">
+        <button type="submit" class="btn">추가</button>
+      </form>
+    </section>
+
+    <!-- 2단 (좌/우 2분할): 유안 알림장 · 우리 집 할 일 -->
+    <div class="main-lower">
+
+      <section class="panel notice" aria-label="유안 알림장">
+        <div class="panel-head">
+          <h2 id="noticeTitle">유안 알림장</h2>
+          <span class="notice-tools">
+            <span class="notice-msg" id="noticeMsg" role="status"></span>
+            <button type="button" class="btn tiny notice-save" id="noticeSave" aria-label="오늘의 알림장 저장">저장</button>
+          </span>
+        </div>
+        <textarea class="notice-text" id="noticeText" rows="3" maxlength="400" placeholder="오늘 가족에게 남길 알림을 적어 주세요" aria-label="오늘의 알림장 내용" spellcheck="false"></textarea>
+      </section>
+
+      <section class="panel todo" aria-label="우리 집 할 일">
+        <div class="panel-head">
+          <h2>우리 집 할 일</h2>
+          <span class="panel-note" id="todoCount"></span>
+        </div>
+        <ul class="todo-list" id="todoList"></ul>
+        <button type="button" class="add-toggle" id="todoToggle">+ 할 일 추가</button>
+        <form class="add-form" id="todoForm" hidden>
+          <p class="form-msg" id="todoFormMsg"></p>
+          <input type="text" class="paper-input" id="todoInput" maxlength="80" placeholder="할 일을 적어 주세요" autocomplete="off" aria-label="할 일">
+          <button type="submit" class="btn">추가</button>
+        </form>
+      </section>
+
+    </div>
+
+    <!-- 3단 (전체 폭): 우리 집 앨범 — 1:1 정사각형 사진 두 장이 가로로 나란히 -->
+    <section class="panel album" aria-label="우리 집 앨범">
+      <div class="panel-head album-head">
         <h2>우리 집 앨범</h2>
         <span class="album-count" id="albumCount">1 / 2</span>
       </div>
@@ -842,20 +950,22 @@ body.is-locked { overflow: hidden; height: 100%; }
             </div>
           </div>
         </div>
-        <div class="caption" id="caption"></div>
       </div>
 
-      <div class="album-controls" id="albumControls">
-        <button type="button" class="ctrl" id="prevBtn" aria-label="이전 사진">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button type="button" class="ctrl play" id="playBtn" aria-label="일시정지">
-          <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>
-          <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2l11 6.8-11 6.8z" fill="currentColor"/></svg>
-        </button>
-        <button type="button" class="ctrl" id="nextBtn" aria-label="다음 사진">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+      <div class="album-line">
+        <div class="album-controls" id="albumControls">
+          <button type="button" class="ctrl" id="prevBtn" aria-label="이전 사진">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="ctrl play" id="playBtn" aria-label="일시정지">
+            <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>
+            <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2l11 6.8-11 6.8z" fill="currentColor"/></svg>
+          </button>
+          <button type="button" class="ctrl" id="nextBtn" aria-label="다음 사진">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="caption" id="caption"></div>
       </div>
 
       <div class="thumbs" id="thumbs"></div>
@@ -867,57 +977,6 @@ body.is-locked { overflow: hidden; height: 100%; }
       </div>
       <p class="album-msg" id="albumMsg" role="status"></p>
     </section>
-
-    <!-- 우측 메인 영역: 위 = 이번 주 일정 한 줄, 아래 = 알림장 · 할 일 -->
-    <div class="main-col">
-
-      <section class="panel sched" aria-label="이번 주 일정">
-        <div class="panel-head">
-          <h2>이번 주 일정</h2>
-          <span class="panel-note" id="weekNote">12/28 ~ 1/3</span>
-        </div>
-        <div class="cal-scroll">
-          <div class="cal-grid" id="schedList" role="list" aria-label="이번 주 달력"></div>
-        </div>
-        <button type="button" class="add-toggle" id="schedToggle">+ 일정 추가</button>
-        <form class="add-form" id="schedForm" hidden>
-          <p class="form-msg" id="schedFormMsg"></p>
-          <input type="text" class="paper-input date-input" id="schedDate" maxlength="10" placeholder="12/29" autocomplete="off" aria-label="날짜 (월/일)">
-          <input type="text" class="paper-input" id="schedText" maxlength="80" placeholder="일정 내용" autocomplete="off" aria-label="일정 내용">
-          <button type="submit" class="btn">추가</button>
-        </form>
-      </section>
-
-      <div class="main-lower">
-
-        <section class="panel notice" aria-label="유안 알림장">
-          <div class="panel-head">
-            <h2 id="noticeTitle">유안 알림장</h2>
-            <span class="notice-tools">
-              <span class="notice-msg" id="noticeMsg" role="status"></span>
-              <button type="button" class="btn tiny notice-save" id="noticeSave" aria-label="오늘의 알림장 저장">저장</button>
-            </span>
-          </div>
-          <textarea class="notice-text" id="noticeText" rows="3" maxlength="400" placeholder="오늘 가족에게 남길 알림을 적어 주세요" aria-label="오늘의 알림장 내용" spellcheck="false"></textarea>
-        </section>
-
-        <section class="panel todo" aria-label="우리 집 할 일">
-          <div class="panel-head">
-            <h2>우리 집 할 일</h2>
-            <span class="panel-note" id="todoCount"></span>
-          </div>
-          <ul class="todo-list" id="todoList"></ul>
-          <button type="button" class="add-toggle" id="todoToggle">+ 할 일 추가</button>
-          <form class="add-form" id="todoForm" hidden>
-            <p class="form-msg" id="todoFormMsg"></p>
-            <input type="text" class="paper-input" id="todoInput" maxlength="80" placeholder="할 일을 적어 주세요" autocomplete="off" aria-label="할 일">
-            <button type="submit" class="btn">추가</button>
-          </form>
-        </section>
-
-      </div>
-
-    </div>
 
   </main>
 
@@ -1086,9 +1145,25 @@ body.is-locked { overflow: hidden; height: 100%; }
   var WEATHER_REFRESH_MS = 30 * 60 * 1000;
   var PHOTO_MAX = 5;
 
-  /* 실시간 서울 날씨·미세먼지: Open-Meteo (무료, API 키 없음, CORS 지원) */
-  var WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=2';
-  var AIR_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=37.5665&longitude=126.9780&current=pm10,pm2_5&timezone=Asia%2FSeoul';
+  /* 실시간 현재 위치 날씨·미세먼지: Open-Meteo (무료, API 키 없음, CORS 지원)
+     위치는 navigator.geolocation 으로 지금 좌표를 받고, 마지막 성공 좌표를 localStorage에 캐시한다.
+     위치를 못 받으면(거부·타임아웃·미지원) 서울(37.5665, 126.9780)로 자동 폴백. */
+  var SEOUL_LAT = 37.5665;
+  var SEOUL_LON = 126.9780;
+  var GEO_KEY = 'board.geo.v1';
+  var GEO_NAME_KEY = 'board.geo.name.v1';
+  var GEO_TIMEOUT_MS = 8000;
+  var REVERSE_GEO_URL = 'https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=ko';
+  function forecastUrl(lat, lon) {
+    return 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=auto&forecast_days=3';
+  }
+  function airQualityUrl(lat, lon) {
+    return 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon +
+      '&current=pm10,pm2_5&timezone=auto';
+  }
   var WEATHER_ATTR = '[Open-Meteo](https://open-meteo.com/)';
   var AIR_ATTR = '[Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api)';
 
@@ -1240,7 +1315,12 @@ body.is-locked { overflow: hidden; height: 100%; }
     weather: null,
     weatherError: null,
     weatherFetchedAt: 0,
+    weatherReqId: 0,
     refreshing: false,
+    /* 위치: loc = 지금 날씨를 받아 오는 좌표와 표시 이름 */
+    loc: { lat: SEOUL_LAT, lon: SEOUL_LON, label: '📍 서울(기본)', source: 'seoul' },
+    geoPending: false,
+    geoManualPending: false,
     uploading: false,
     /* 동기화 */
     token: '',
@@ -1352,71 +1432,6 @@ body.is-locked { overflow: hidden; height: 100%; }
     var map = { N: '북', NNE: '북북동', NE: '북동', ENE: '동북동', E: '동', ESE: '동남동', SE: '남동', SSE: '남남동', S: '남', SSW: '남남서', SW: '남서', WSW: '서남서', W: '서', WNW: '서북서', NW: '북서', NNW: '북북서' };
     return map[d] || d || '';
   }
-  function hourOf(iso) {
-    var m = /T(\d{2}):/.exec(iso || '');
-    return m ? parseInt(m[1], 10) : -1;
-  }
-  function hourLabel12(h) {
-    if (h === 0) return '자정';
-    if (h < 12) return '오전 ' + h + '시';
-    if (h === 12) return '낮 12시';
-    return '오후 ' + (h - 12) + '시';
-  }
-  function hourRangeLabel(h1, h2) {
-    var p1 = h1 < 12 ? '오전' : (h1 === 12 ? '낮' : '오후');
-    var p2 = h2 < 12 ? '오전' : (h2 === 12 ? '낮' : '오후');
-    if (p1 === p2) {
-      var a = h1 > 12 ? h1 - 12 : h1;
-      var b = h2 > 12 ? h2 - 12 : h2;
-      if (h1 === h2) return p1 + ' ' + a + '시';
-      return p1 + ' ' + a + '~' + b + '시';
-    }
-    return hourLabel12(h1) + '~' + hourLabel12(h2);
-  }
-  function precipSummary(hours) {
-    if (!hours || !hours.length) return null;
-    var start = -1, end = -1, maxChance = 0, kind = '';
-    for (var i = 0; i < hours.length; i++) {
-      var h = hours[i];
-      var snow = isSnowCond(h.condition), rain = isRainCond(h.condition);
-      var chance = h.precipitation_chance;
-      var enough = (chance === null || chance === undefined) ? false : chance >= 15;
-      var active = (snow || rain) && enough;
-      if (active && start === -1) {
-        start = i; end = i; kind = snow ? 'snow' : 'rain'; maxChance = chance;
-      } else if (active && start !== -1 && end === i - 1) {
-        end = i;
-        if (!kind && snow) kind = 'snow';
-        if (chance > maxChance) maxChance = chance;
-      }
-    }
-    if (start === -1) return null;
-    var h1 = hourOf(hours[start].time), h2 = hourOf(hours[end].time);
-    if (h1 < 0 || h2 < 0) return null;
-    var word = kind === 'snow' ? '눈 소식 ❄️' : '비 소식 🌧️';
-    return hourRangeLabel(h1, h2) + ' ' + word + (maxChance ? ' · 최대 ' + maxChance + '%' : '');
-  }
-
-  function renderHours(hours) {
-    var box = $('wHours');
-    clear(box);
-    if (!hours) return;
-    var count = 0;
-    for (var i = 0; i < hours.length && count < 5; i++) {
-      var h = hours[i];
-      var hr = hourOf(h.time);
-      if (hr < 0) continue;
-      var info = condInfo(h.condition, hr);
-      var chip = el('span', 'h-chip');
-      chip.appendChild(el('span', 'h-time', hr + '시'));
-      chip.appendChild(el('span', 'h-ico', info.icon));
-      var ch = h.precipitation_chance;
-      var chText = (ch === null || ch === undefined) ? '–' : (ch + '%');
-      chip.appendChild(el('span', 'h-chance' + (ch >= 30 ? ' hi' : ''), chText));
-      box.appendChild(chip);
-      count++;
-    }
-  }
   function gradeClass(g) {
     if (g === '좋음') return 'g-good';
     if (g === '보통') return 'g-fair';
@@ -1491,54 +1506,95 @@ body.is-locked { overflow: hidden; height: 100%; }
     fillAttr($('attrTop'), wMd, aMd);
     fillAttr($('attrFoot'), wMd, aMd);
   }
+  function weekdayKo(isoDate) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate || '');
+    if (!m) return '';
+    var d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+    return WEEK_KO[d.getDay()] || '';
+  }
+  function shortDateKo(isoDate) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate || '');
+    return m ? (parseInt(m[2], 10) + '/' + parseInt(m[3], 10)) : '';
+  }
+  function rangeText(day) {
+    var parts = [];
+    if (day && day.low_c !== null && day.low_c !== undefined) parts.push('최저 ' + tempText(day.low_c));
+    if (day && day.high_c !== null && day.high_c !== undefined) parts.push('최고 ' + tempText(day.high_c));
+    return parts.join(' · ');
+  }
+  /* 눈·비 예보이거나 강수확률이 높으면 그 날 카드의 상태·강수확률을 강조한다 */
+  function isWetDay(day) {
+    if (!day) return false;
+    var ch = day.precipitation_chance;
+    return isSnowCond(day.condition) || isRainCond(day.condition) || (ch !== null && ch !== undefined && Number(ch) >= 50);
+  }
+  function setDayCard(i, day, now) {
+    var nameEl = $('wDayName' + i), dateEl = $('wDayDate' + i), iconEl = $('wDayIcon' + i);
+    var tempEl = $('wDayTemp' + i), rangeEl = $('wDayRange' + i), condEl = $('wDayCond' + i), precipEl = $('wDayPrecip' + i);
+    var cardEl = $('wDay' + i);
+    var isToday = i === 0;
+    var wd = weekdayKo(day && day.date);
+    nameEl.textContent = isToday ? '오늘' : ((i === 1 ? '내일' : '모레') + (wd ? ' (' + wd + ')' : ''));
+    dateEl.textContent = shortDateKo(day && day.date);
+    if (!day) {
+      cardEl.className = 'w-day' + (isToday ? ' is-today' : '');
+      iconEl.textContent = '🌡️';
+      tempEl.textContent = '--°';
+      rangeEl.textContent = '';
+      condEl.className = 'w-day-cond';
+      condEl.textContent = isToday ? (state.weatherError || '날씨를 불러오는 중…') : '예보 없음';
+      precipEl.className = 'w-day-precip';
+      precipEl.textContent = '';
+      return;
+    }
+    var condName = day.condition || (isToday && now ? now.condition : '');
+    var info = condInfo(condName);
+    iconEl.textContent = info.icon;
+    if (isToday && now) {
+      tempEl.textContent = tempText(now.temperature_c);
+      rangeEl.textContent = rangeText(day);
+    } else {
+      tempEl.textContent = (day.high_c !== null && day.high_c !== undefined) ? ('최고 ' + tempText(day.high_c)) : '--°';
+      rangeEl.textContent = (day.low_c !== null && day.low_c !== undefined) ? ('최저 ' + tempText(day.low_c)) : '';
+    }
+    var wet = isWetDay(day);
+    cardEl.className = 'w-day' + (isToday ? ' is-today' : '');
+    condEl.className = 'w-day-cond' + (wet ? ' is-wet' : '');
+    condEl.textContent = info.ko;
+    var ch = day.precipitation_chance;
+    precipEl.textContent = (ch !== null && ch !== undefined) ? ('강수 ' + ch + '%') : '';
+    precipEl.className = 'w-day-precip' + (wet ? ' is-wet' : '');
+  }
   function renderWeatherAge() {
     var w = state.weather;
-    var txt = '';
+    var txt = (state.loc && state.loc.label) ? state.loc.label : '';
     if (w && w.fetched_at) {
       var d = new Date(w.fetched_at);
-      if (!isNaN(d.getTime())) txt = '서울 날씨 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' 기준';
+      if (!isNaN(d.getTime())) txt += (txt ? ' · ' : '') + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' 기준';
     }
     var aq = w && w.air_quality;
     if (aq && aq.observed_at) {
       var da = new Date(aq.observed_at);
-      if (!isNaN(da.getTime())) txt += (txt ? ' · ' : '') + '미세먼지 ' + pad2(da.getHours()) + ':' + pad2(da.getMinutes());
+      if (!isNaN(da.getTime())) txt += (txt ? ' · ' : '') + '미세먼지 ' + pad2(da.getHours()) + ':' + pad2(da.getMinutes()) + ' 측정';
     }
     $('weatherAge').textContent = txt;
   }
   function renderWeather() {
     var w = state.weather;
-    var icon = $('wIcon'), temp = $('wTemp'), cond = $('wCond'), sub = $('wSub'), snowEl = $('wSnow');
     if (!w || !w.now) {
-      icon.textContent = '🌡️';
-      temp.textContent = '--°';
-      cond.textContent = state.weatherError || '서울 날씨를 불러오는 중…';
-      sub.textContent = '';
-      snowEl.hidden = true;
-      clear($('wHours'));
+      setDayCard(0, null, null);
+      setDayCard(1, null, null);
+      setDayCard(2, null, null);
       clear($('airChips'));
       $('airStation').textContent = '';
       renderAttribution();
       renderWeatherAge();
       return;
     }
-    var now = w.now, today = w.today || {};
-    var info = condInfo(now.condition);
-    icon.textContent = info.icon;
-    temp.textContent = tempText(now.temperature_c);
-    var condText = info.ko;
-    if (now.feels_like_c !== null && now.feels_like_c !== undefined) condText += ' · 체감 ' + tempText(now.feels_like_c);
-    cond.textContent = condText;
-    var parts = [];
-    if (today.high_c !== null && today.high_c !== undefined) parts.push('최고 ' + tempText(today.high_c));
-    if (today.low_c !== null && today.low_c !== undefined) parts.push('최저 ' + tempText(today.low_c));
-    if (today.precipitation_chance !== null && today.precipitation_chance !== undefined) parts.push('강수 ' + today.precipitation_chance + '%');
-    if (now.humidity !== null && now.humidity !== undefined) parts.push('습도 ' + now.humidity + '%');
-    if (now.wind_kmh !== null && now.wind_kmh !== undefined) parts.push('바람 ' + now.wind_kmh + 'km/h' + (now.wind_direction ? ' ' + dirKo(now.wind_direction) : ''));
-    sub.textContent = parts.join(' · ');
-    var summary = precipSummary(w.hours);
-    if (summary) { snowEl.textContent = summary; snowEl.hidden = false; }
-    else { snowEl.hidden = true; snowEl.textContent = ''; }
-    renderHours(w.hours);
+    var days = (w.days && w.days.length) ? w.days : (w.today ? [w.today] : []);
+    setDayCard(0, days[0] || null, w.now);
+    setDayCard(1, days[1] || null, null);
+    setDayCard(2, days[2] || null, null);
     renderAir(w.air_quality);
     renderAttribution();
     renderWeatherAge();
@@ -1587,9 +1643,8 @@ body.is-locked { overflow: hidden; height: 100%; }
       return resp.json();
     });
   }
-  function buildWeather(fc, aq) {
+  function buildWeather(fc, aq, loc) {
     var cur = (fc && fc.current) || {};
-    var hourly = (fc && fc.hourly) || {};
     var daily = (fc && fc.daily) || {};
     var now = {
       time: toStr(cur.time),
@@ -1600,29 +1655,18 @@ body.is-locked { overflow: hidden; height: 100%; }
       wind_kmh: cur.wind_speed_10m,
       wind_direction: ''
     };
-    var today = {
-      date: isArrayObj(daily.time) ? toStr(daily.time[0]) : '',
-      high_c: isArrayObj(daily.temperature_2m_max) ? daily.temperature_2m_max[0] : null,
-      low_c: isArrayObj(daily.temperature_2m_min) ? daily.temperature_2m_min[0] : null,
-      precipitation_chance: isArrayObj(daily.precipitation_probability_max) ? daily.precipitation_probability_max[0] : null
-    };
-    var hours = [];
-    if (isArrayObj(hourly.time)) {
-      var nowKey = now.time.slice(0, 13);
-      var start = hourly.time.length, found = false;
-      for (var i = 0; i < hourly.time.length; i++) {
-        if (toStr(hourly.time[i]).slice(0, 13) >= nowKey) { start = i; found = true; break; }
-      }
-      if (!found) start = hourly.time.length;
-      for (var j = start; j < hourly.time.length && hours.length < 12; j++) {
-        hours.push({
-          time: hourly.time[j],
-          condition: wmoName(isArrayObj(hourly.weather_code) ? hourly.weather_code[j] : null),
-          temperature_c: isArrayObj(hourly.temperature_2m) ? hourly.temperature_2m[j] : null,
-          precipitation_chance: isArrayObj(hourly.precipitation_probability) ? hourly.precipitation_probability[j] : null
-        });
-      }
+    var days = [];
+    var count = isArrayObj(daily.time) ? Math.min(3, daily.time.length) : 0;
+    for (var k = 0; k < count; k++) {
+      days.push({
+        date: toStr(daily.time[k]),
+        condition: wmoName(isArrayObj(daily.weather_code) ? daily.weather_code[k] : null),
+        high_c: isArrayObj(daily.temperature_2m_max) ? daily.temperature_2m_max[k] : null,
+        low_c: isArrayObj(daily.temperature_2m_min) ? daily.temperature_2m_min[k] : null,
+        precipitation_chance: isArrayObj(daily.precipitation_probability_max) ? daily.precipitation_probability_max[k] : null
+      });
     }
+    var today = days[0] || { date: '', condition: '', high_c: null, low_c: null, precipitation_chance: null };
     var air = null;
     if (aq && aq.current) {
       var pm10 = aq.current.pm10, pm25 = aq.current.pm2_5;
@@ -1643,32 +1687,189 @@ body.is-locked { overflow: hidden; height: 100%; }
     }
     return {
       source: 'Open-Meteo',
-      place: 'Seoul, South Korea',
-      time_zone: 'Asia/Seoul',
+      place: loc && loc.label ? loc.label : '',
+      time_zone: (fc && fc.timezone) ? toStr(fc.timezone) : '',
       now: now,
       today: today,
-      hours: hours,
+      days: days,
       air_quality: air,
       attribution: WEATHER_ATTR,
       fetched_at: new Date().toISOString()
     };
   }
-  function loadWeather(manual) {
-    if (state.refreshing) return;
+
+  /* ---- 현재 위치: 좌표 캐시 + 역지오코딩 이름 ---- */
+  function readGeoCache() {
+    try {
+      var raw = lsGet(GEO_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o.lat !== 'number' || typeof o.lon !== 'number') return null;
+      if (!(o.lat >= -90 && o.lat <= 90 && o.lon >= -180 && o.lon <= 180)) return null;
+      return { lat: o.lat, lon: o.lon };
+    } catch (e) { return null; }
+  }
+  function writeGeoCache(lat, lon) {
+    try { lsSet(GEO_KEY, JSON.stringify({ lat: lat, lon: lon, at: new Date().getTime() })); } catch (e) {}
+  }
+  function geoNameKey(lat, lon) {
+    return (Math.round(lat * 1000) / 1000) + ',' + (Math.round(lon * 1000) / 1000);
+  }
+  function readGeoName(lat, lon) {
+    try {
+      var raw = lsGet(GEO_NAME_KEY);
+      if (!raw) return '';
+      var o = JSON.parse(raw);
+      if (o && o.key === geoNameKey(lat, lon) && typeof o.name === 'string') return o.name;
+    } catch (e) {}
+    return '';
+  }
+  function writeGeoName(lat, lon, name) {
+    try { lsSet(GEO_NAME_KEY, JSON.stringify({ key: geoNameKey(lat, lon), name: name })); } catch (e) {}
+  }
+  function placeLabelFromGeo(d) {
+    if (!d || typeof d !== 'object') return '';
+    var city = trim(d.city || d.principalSubdivision || '');
+    var shortCity = city.replace(/(특별시|광역시|특별자치시|도)$/, '');
+    var district = '';
+    var admin = d.localityInfo && d.localityInfo.administrative;
+    if (isArrayObj(admin)) {
+      for (var i = 0; i < admin.length; i++) {
+        var nm = trim(admin[i] && admin[i].name);
+        if (nm && /(구|군|시)$/.test(nm) && nm !== city && nm !== d.principalSubdivision) { district = nm; break; }
+      }
+    }
+    var locality = trim(d.locality || '');
+    var parts = [];
+    if (shortCity) parts.push(shortCity);
+    if (district && district !== shortCity) parts.push(district);
+    if (locality && locality !== district) parts.push(locality);
+    return parts.join(' ');
+  }
+  function updateGeoLabel(lat, lon, name) {
+    if (!state.loc || state.loc.source !== 'geo' || !name) return;
+    if (Math.abs(state.loc.lat - lat) > 0.001 || Math.abs(state.loc.lon - lon) > 0.001) return;
+    state.loc.label = '📍 ' + name;
+    renderWeatherAge();
+  }
+  function resolveGeoName(lat, lon) {
+    var cached = readGeoName(lat, lon);
+    if (cached) { updateGeoLabel(lat, lon, cached); return; }
+    var url = REVERSE_GEO_URL + '&latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon);
+    var finished = false;
+    var timer = setTimeout(function () { finished = true; }, 4000);
+    fetchJson(url).then(function (d) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      var name = placeLabelFromGeo(d);
+      if (!name) return;
+      writeGeoName(lat, lon, name);
+      updateGeoLabel(lat, lon, name);
+    }, function () {
+      if (!finished) { finished = true; clearTimeout(timer); }
+    });
+  }
+  function geoSupported() {
+    return !!(navigator.geolocation && navigator.geolocation.getCurrentPosition);
+  }
+  function onGeoFail(manual) {
+    var hadGeo = state.loc && state.loc.source === 'geo';
+    var wasSeoul = state.loc && state.loc.source === 'seoul';
+    if (!wasSeoul) {
+      state.loc = { lat: SEOUL_LAT, lon: SEOUL_LON, label: '📍 서울(기본)', source: 'seoul' };
+      renderWeatherAge();
+    }
+    if (manual) loadWeather(true, true);
+    else if (hadGeo || (!state.weather && !state.refreshing)) loadWeather(false, true);
+  }
+  function requestGeo(manual) {
+    if (state.geoPending) {
+      if (manual) state.geoManualPending = true;
+      return;
+    }
+    if (!geoSupported()) { onGeoFail(manual); return; }
+    state.geoPending = true;
+    var done = false;
+    var guard = setTimeout(function () {
+      if (done) return;
+      done = true;
+      state.geoPending = false;
+      onGeoFail(manual || state.geoManualPending);
+      state.geoManualPending = false;
+    }, GEO_TIMEOUT_MS + 2000);
+    var onOk = function (pos) {
+      if (done) return;
+      done = true;
+      state.geoPending = false;
+      clearTimeout(guard);
+      var m = manual || state.geoManualPending;
+      state.geoManualPending = false;
+      var lat = Math.round(pos.coords.latitude * 10000) / 10000;
+      var lon = Math.round(pos.coords.longitude * 10000) / 10000;
+      writeGeoCache(lat, lon);
+      var prev = state.loc;
+      var moved = !prev || prev.source !== 'geo' || Math.abs(prev.lat - lat) > 0.002 || Math.abs(prev.lon - lon) > 0.002;
+      var name = readGeoName(lat, lon);
+      state.loc = { lat: lat, lon: lon, label: '📍 ' + (name || '현재 위치'), source: 'geo' };
+      renderWeatherAge();
+      resolveGeoName(lat, lon);
+      if (m || moved || !state.weather) loadWeather(m);
+    };
+    var onErr = function () {
+      if (done) return;
+      done = true;
+      state.geoPending = false;
+      clearTimeout(guard);
+      var m = manual || state.geoManualPending;
+      state.geoManualPending = false;
+      onGeoFail(m);
+    };
+    try {
+      navigator.geolocation.getCurrentPosition(onOk, onErr, {
+        enableHighAccuracy: false,
+        timeout: GEO_TIMEOUT_MS,
+        maximumAge: manual ? 0 : 5 * 60 * 1000
+      });
+    } catch (e) {
+      onErr();
+    }
+  }
+  function startWeather() {
+    var c = readGeoCache();
+    if (c) {
+      var name = readGeoName(c.lat, c.lon);
+      state.loc = { lat: c.lat, lon: c.lon, label: '📍 ' + (name || '현재 위치'), source: 'geo' };
+    } else {
+      state.loc = { lat: SEOUL_LAT, lon: SEOUL_LON, label: '📍 서울(기본)', source: 'seoul' };
+    }
+    renderWeatherAge();
+    loadWeather(false);
+    requestGeo(false);
+  }
+  function loadWeather(manual, fellBack) {
+    var rid = ++state.weatherReqId;
     state.refreshing = true;
     var btn = $('refreshBtn');
     if (manual) btn.className = 'w-refresh spinning';
-    var forecastP = fetchJson(WEATHER_URL);
-    var airP = fetchJson(AIR_URL).then(function (d) { return d; }, function () { return null; });
+    var loc = { lat: state.loc.lat, lon: state.loc.lon, label: state.loc.label, source: state.loc.source };
+    var forecastP = fetchJson(forecastUrl(loc.lat, loc.lon));
+    var airP = fetchJson(airQualityUrl(loc.lat, loc.lon)).then(function (d) { return d; }, function () { return null; });
     Promise.all([forecastP, airP]).then(function (res) {
+      if (rid !== state.weatherReqId) return;
       state.refreshing = false;
       btn.className = 'w-refresh';
-      state.weather = buildWeather(res[0], res[1]);
+      state.weather = buildWeather(res[0], res[1], loc);
       state.weatherError = null;
       state.weatherFetchedAt = new Date().getTime();
       renderWeather();
-      if (manual) showFootMsg('서울 날씨와 미세먼지를 새로 받았어요.', 2500);
+      if (manual) {
+        if (fellBack) showFootMsg('위치를 확인하지 못해 서울(기본) 날씨를 새로 받았어요.', 3500);
+        else if (loc.source === 'geo') showFootMsg('현재 위치 날씨와 미세먼지를 새로 받았어요.', 2500);
+        else showFootMsg('서울 날씨와 미세먼지를 새로 받았어요.', 2500);
+      }
     }, function () {
+      if (rid !== state.weatherReqId) return;
       state.refreshing = false;
       btn.className = 'w-refresh';
       if (!state.weather) {
@@ -1678,7 +1879,6 @@ body.is-locked { overflow: hidden; height: 100%; }
       showFootMsg('날씨를 새로 받지 못했어요. 잠시 후 다시 해 보세요.', 4000);
     });
   }
-
 
   /* ================= 오늘의 알림장 ================= */
   var noticeDirty = false;
@@ -2302,7 +2502,9 @@ body.is-locked { overflow: hidden; height: 100%; }
 
   /* ================= 날씨 새로고침(수동 버튼) ================= */
   function onRefreshWeather() {
-    loadWeather(true);
+    if (state.geoPending) { state.geoManualPending = true; return; }
+    $('refreshBtn').className = 'w-refresh spinning';
+    requestGeo(true);
   }
 
   /* ================= GitHub 동기화 (⚙️ 동기화 설정) ================= */
@@ -2837,7 +3039,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     updateSyncUi();
     renderAlbum();
 
-    loadWeather(false);
+    startWeather();
     setInterval(function () { if (!document.hidden) loadWeather(false); }, WEATHER_REFRESH_MS);
 
     fetchBoard().then(function (raw) {
