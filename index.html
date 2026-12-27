@@ -685,9 +685,9 @@ button { font-family: inherit; }
         <p class="album-msg" id="albumMsg" role="status"></p>
       </section>
 
-      <section class="panel notice" aria-label="오늘의 알림장">
+      <section class="panel notice" aria-label="유안 알림장">
         <div class="panel-head">
-          <h2>오늘의 알림장</h2>
+          <h2 id="noticeTitle">유안 알림장</h2>
           <span class="notice-tools">
             <span class="notice-msg" id="noticeMsg" role="status"></span>
             <button type="button" class="btn tiny notice-save" id="noticeSave" aria-label="오늘의 알림장 저장">저장</button>
@@ -1004,6 +1004,10 @@ button { font-family: inherit; }
     var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
     return (start.getMonth() + 1) + '/' + start.getDate() + ' ~ ' + (end.getMonth() + 1) + '/' + end.getDate();
   }
+  /* 알림장 제목: 오늘 날짜가 들어간 "mm/dd(요일) 유안 알림장" (예: 12/27(일) 유안 알림장) */
+  function noticeTitleText(d) {
+    return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + '(' + WEEK_KO[d.getDay()] + ') 유안 알림장';
+  }
 
   /* ================= 화면 상태 ================= */
   var state = {
@@ -1068,6 +1072,8 @@ button { font-family: inherit; }
     if (key !== lastDayKey) {
       lastDayKey = key;
       $('dateLine').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEK_KO[d.getDay()] + '요일';
+      var nt = $('noticeTitle');
+      if (nt) nt.textContent = noticeTitleText(d);
       var wn = $('weekNote');
       if (wn) wn.textContent = weekRangeLabel(d);
       if (state.schedule.length) renderSchedule();
