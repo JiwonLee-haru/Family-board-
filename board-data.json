@@ -1,14 +1,42 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T13:49:26.640Z",
+  "updated_at": "2026-12-27T14:15:00.000Z",
   "notice": "•",
   "schedules": [
+    {
+      "id": "sched.mon",
+      "date": "12/28",
+      "day": "월",
+      "text": "아이포터 출석체크",
+      "order": 10
+    },
+    {
+      "id": "sched.tue",
+      "date": "12/29",
+      "day": "화",
+      "text": "유안 생일 반… · 히히호호",
+      "order": 20
+    },
     {
       "id": "smy5wejhthb",
       "date": "12/29",
       "day": "화",
       "text": "오후반차",
-      "order": 1798378966577
+      "order": 25
+    },
+    {
+      "id": "sched.thu",
+      "date": "12/31",
+      "day": "목",
+      "text": "새해 전날 · 연말 건강검진·스케일링 마감",
+      "order": 30
+    },
+    {
+      "id": "sched.fri",
+      "date": "1/1",
+      "day": "금",
+      "text": "신정 · 가스검침체크",
+      "order": 40
     }
   ],
   "todos": [
