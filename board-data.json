@@ -1,8 +1,16 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T13:42:06.736Z",
+  "updated_at": "2026-12-27T13:42:46.577Z",
   "notice": "•",
-  "schedules": [],
+  "schedules": [
+    {
+      "id": "smy5wejhthb",
+      "date": "12/29",
+      "day": "화",
+      "text": "오후반차",
+      "order": 1798378966577
+    }
+  ],
   "todos": [],
   "photos": [
     {
