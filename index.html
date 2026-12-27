@@ -599,6 +599,69 @@ button { font-family: inherit; }
 .sync-actions .btn.ghost { background: var(--paper-lo); border-color: var(--edge); color: var(--ink); box-shadow: 0 2px 0 var(--edge); }
 .sync-actions .btn.danger { background: transparent; border-color: var(--accent); color: var(--accent); box-shadow: none; }
 
+/* ---------- PIN 잠금 화면 ---------- */
+body.is-locked { overflow: hidden; height: 100%; }
+.lock-screen {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  padding-top: calc(16px + constant(safe-area-inset-top));
+  padding-top: calc(16px + env(safe-area-inset-top));
+  padding-bottom: calc(16px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background-color: var(--wood);
+  background-image: repeating-linear-gradient(91deg,
+    rgba(48, 24, 6, 0.10) 0px, rgba(48, 24, 6, 0.10) 1px,
+    transparent 1px, transparent 11px,
+    rgba(255, 236, 200, 0.08) 11px, rgba(255, 236, 200, 0.08) 13px,
+    transparent 13px, transparent 26px);
+  color: var(--ink);
+}
+.lock-card {
+  position: relative;
+  width: 100%; max-width: 330px;
+  margin: auto;
+  padding: 22px 18px 18px;
+  border-radius: 8px 14px 10px 12px;
+  background-color: var(--linen);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120, 88, 48, 0.055) 0px, rgba(120, 88, 48, 0.055) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(120, 88, 48, 0.045) 0px, rgba(120, 88, 48, 0.045) 1px, transparent 1px, transparent 4px),
+    linear-gradient(180deg, var(--wood-hi) 0, var(--linen) 70px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 2px 12px rgba(90, 58, 26, 0.20), 0 2px 0 var(--wood-lo), 0 12px 26px var(--shadow);
+  text-align: center;
+}
+.lock-card::before {
+  content: ""; position: absolute; top: -8px; left: 50%; width: 76px; height: 19px; margin-left: -38px;
+  background-color: var(--tape);
+  background-image: repeating-linear-gradient(90deg, var(--tape-stripe) 0px, var(--tape-stripe) 3px, transparent 3px, transparent 8px);
+  border-left: 1px dashed rgba(255, 255, 255, 0.45); border-right: 1px dashed rgba(255, 255, 255, 0.45);
+  -webkit-transform: rotate(-2deg); transform: rotate(-2deg);
+  pointer-events: none;
+}
+.lock-title { margin: 0 0 4px; font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-weight: normal; font-size: 23px; line-height: 1.2; color: var(--ink); }
+.lock-desc { min-height: 20px; margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); }
+.lock-desc.is-warn { color: var(--accent); font-weight: 700; }
+.lock-dots { display: flex; justify-content: center; margin: 0 0 14px; }
+.lock-dot { display: inline-block; width: 16px; height: 16px; margin: 0 7px; border-radius: 50%; border: 2px solid var(--oak); background-color: var(--paper); }
+.lock-dot.on { background-color: var(--accent); border-color: var(--accent); }
+.lock-keys { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); grid-gap: 10px; }
+.lock-key {
+  height: 62px; min-height: 44px; padding: 0;
+  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 26px; line-height: 1;
+  border: 1.5px solid var(--edge); border-radius: 14px;
+  background-color: var(--paper); color: var(--ink); cursor: pointer;
+  box-shadow: 0 2px 0 var(--edge);
+  -webkit-user-select: none; user-select: none;
+}
+.lock-key:active { -webkit-transform: translateY(2px); transform: translateY(2px); box-shadow: none; }
+.lock-key.lock-clear { font-size: 16px; background-color: var(--paper-lo); color: var(--ink-soft); }
+.lock-key.lock-ok { font-size: 18px; background-color: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 0 rgba(90, 36, 12, 0.35); }
+.lock-card.shake { -webkit-animation: lockShake 0.42s ease; animation: lockShake 0.42s ease; }
+@-webkit-keyframes lockShake { 0%, 100% { -webkit-transform: translateX(0); } 20% { -webkit-transform: translateX(-8px); } 40% { -webkit-transform: translateX(7px); } 60% { -webkit-transform: translateX(-5px); } 80% { -webkit-transform: translateX(3px); } }
+@keyframes lockShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+
 @media (max-width: 400px) {
   .clock { font-size: 40px; }
   .w-temp { font-size: 36px; }
@@ -742,6 +805,31 @@ button { font-family: inherit; }
     </div>
   </footer>
 
+</div>
+
+<!-- 🔒 PIN 잠금 화면: 이 기기에서 한 번 풀면 localStorage['fb.unlocked.v1']에 해시를 남겨 다음부터 자동으로 열린다 -->
+<div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-card" id="lockCard">
+    <h2 class="lock-title" id="lockTitle">🔒 우리 집 식탁 보드</h2>
+    <p class="lock-desc" id="lockDesc">4자리 PIN을 눌러 주세요</p>
+    <div class="lock-dots" id="lockDots" aria-hidden="true">
+      <span class="lock-dot"></span><span class="lock-dot"></span><span class="lock-dot"></span><span class="lock-dot"></span>
+    </div>
+    <div class="lock-keys" id="lockKeys">
+      <button type="button" class="lock-key" data-key="1" aria-label="1">1</button>
+      <button type="button" class="lock-key" data-key="2" aria-label="2">2</button>
+      <button type="button" class="lock-key" data-key="3" aria-label="3">3</button>
+      <button type="button" class="lock-key" data-key="4" aria-label="4">4</button>
+      <button type="button" class="lock-key" data-key="5" aria-label="5">5</button>
+      <button type="button" class="lock-key" data-key="6" aria-label="6">6</button>
+      <button type="button" class="lock-key" data-key="7" aria-label="7">7</button>
+      <button type="button" class="lock-key" data-key="8" aria-label="8">8</button>
+      <button type="button" class="lock-key" data-key="9" aria-label="9">9</button>
+      <button type="button" class="lock-key lock-clear" data-act="clear" aria-label="입력 지우기">지우기</button>
+      <button type="button" class="lock-key" data-key="0" aria-label="0">0</button>
+      <button type="button" class="lock-key lock-ok" data-act="ok" aria-label="확인">확인</button>
+    </div>
+  </div>
 </div>
 
 <!-- ⚙️ 동기화 설정 창: GitHub 토큰(Fine-grained PAT)을 이 기기 브라우저에만 저장한다 -->
@@ -2353,8 +2441,121 @@ button { font-family: inherit; }
   }
 
 
+  /* ================= PIN 잠금 =================
+     이 기기에서 한 번 풀면 localStorage['fb.unlocked.v1']에 PIN 해시를 남겨 다음부터 자동으로 연다.
+     소스에는 평문 PIN을 두지 않고 FNV-1a 32비트 해시(16진수 8자리)만 견줘 본다. */
+  var UNLOCK_KEY = 'fb.unlocked.v1';
+  var PIN_HASH = '575b4ee9';
+  var pinEntry = '';
+  var pinChecking = false;
+  var pinTimer = null;
+  var boardStarted = false;
+  function fnv1a32(s) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
+    }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function setLockMsg(text, warn) {
+    var m = $('lockDesc');
+    m.textContent = text || '';
+    m.className = 'lock-desc' + (warn ? ' is-warn' : '');
+  }
+  function renderPinDots() {
+    var dots = $('lockDots').getElementsByTagName('span');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].className = 'lock-dot' + (i < pinEntry.length ? ' on' : '');
+    }
+  }
+  function pressPinKey(key) {
+    if (pinChecking || pinEntry.length >= 4) return;
+    if (!/^[0-9]$/.test(String(key))) return;
+    if (pinEntry.length === 0) setLockMsg('4자리 PIN을 눌러 주세요', false);
+    pinEntry += String(key);
+    renderPinDots();
+    if (pinEntry.length === 4) {
+      pinChecking = true;
+      if (pinTimer) clearTimeout(pinTimer);
+      pinTimer = setTimeout(function () { pinTimer = null; submitPin(); }, 160);
+    }
+  }
+  function backspacePin() {
+    if (pinChecking || !pinEntry.length) return;
+    pinEntry = pinEntry.slice(0, pinEntry.length - 1);
+    renderPinDots();
+  }
+  function clearPinEntry() {
+    if (pinChecking) return;
+    pinEntry = '';
+    renderPinDots();
+    setLockMsg('4자리 PIN을 눌러 주세요', false);
+  }
+  function submitPin() {
+    if (pinTimer) { clearTimeout(pinTimer); pinTimer = null; }
+    if (pinEntry.length !== 4) {
+      if (!pinChecking) setLockMsg('4자리를 모두 눌러 주세요', true);
+      return;
+    }
+    pinChecking = true;
+    if (fnv1a32(pinEntry) === PIN_HASH) {
+      lsSet(UNLOCK_KEY, PIN_HASH);
+      pinEntry = '';
+      pinChecking = false;
+      renderPinDots();
+      setLockMsg('4자리 PIN을 눌러 주세요', false);
+      unlockBoard();
+      return;
+    }
+    pinEntry = '';
+    pinChecking = false;
+    renderPinDots();
+    setLockMsg('PIN이 맞지 않아요. 다시 눌러 주세요.', true);
+    var card = $('lockCard');
+    card.className = 'lock-card shake';
+    setTimeout(function () { card.className = 'lock-card'; }, 460);
+  }
+  function bindLockEvents() {
+    $('lockKeys').addEventListener('click', function (ev) {
+      var node = ev.target;
+      while (node && node !== this) {
+        if (node.getAttribute && (node.getAttribute('data-key') !== null || node.getAttribute('data-act'))) break;
+        node = node.parentNode;
+      }
+      if (!node || node === this) return;
+      var key = node.getAttribute('data-key');
+      var act = node.getAttribute('data-act');
+      if (key !== null) pressPinKey(key);
+      else if (act === 'clear') clearPinEntry();
+      else if (act === 'ok') submitPin();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if ($('lockScreen').hidden) return;
+      var k = ev.key || '';
+      if (k.length === 1 && k >= '0' && k <= '9') {
+        ev.preventDefault();
+        pressPinKey(k);
+      } else if (k === 'Backspace' || ev.keyCode === 8) {
+        ev.preventDefault();
+        backspacePin();
+      } else if (k === 'Enter' || ev.keyCode === 13) {
+        ev.preventDefault();
+        if (!pinChecking) submitPin();
+      }
+    });
+  }
+
   /* ================= 시작 ================= */
-  function init() {
+  function unlockBoard() {
+    var ls = $('lockScreen');
+    if (ls) ls.hidden = true;
+    document.body.className = document.body.className.replace(/(^|\s)is-locked(\s|$)/g, ' ').replace(/^\s+|\s+$/g, '');
+    startBoard();
+  }
+  function startBoard() {
+    if (boardStarted) return;
+    boardStarted = true;
     bindEvents();
     tickClock();
     setInterval(tickClock, 1000);
@@ -2383,6 +2584,19 @@ button { font-family: inherit; }
       else showFootMsg('보드 데이터를 불러오지 못했어요. 잠시 후 자동으로 다시 시도할게요.', 5000);
     });
     setInterval(pollBoard, POLL_MS);
+  }
+
+  function init() {
+    bindLockEvents();
+    if (lsGet(UNLOCK_KEY) === PIN_HASH) {
+      unlockBoard();
+      return;
+    }
+    $('lockScreen').hidden = false;
+    document.body.className = (document.body.className ? document.body.className + ' ' : '') + 'is-locked';
+    pinEntry = '';
+    renderPinDots();
+    setLockMsg('4자리 PIN을 눌러 주세요', false);
   }
 
   if (document.readyState === 'loading') {
