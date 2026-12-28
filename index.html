@@ -25,12 +25,17 @@
   GitHub Pages + 아이패드 미니 레티나(iOS 12 사파리)용: 순수 ES5, 높이는 100%만 사용, flex gap 대신 margin, 실시간 날씨는 Open-Meteo.
   다크모드는 같은 식탁의 불을 끈 모습 — 월넛/에스프레소(#2c211a, #3a2c22) 바탕에 촛불 같은 앰버(#f39a6e) 강조.
 
-  판 넷: 우리 집 앨범 · 오늘의 알림장(notice.today) · 이번 주 일정 · 우리 집 할 일.
-  아이패드 가로(>=900px)에서는 좌측 좁은 열에 1:1 정사각형 사진 두 장(위: 지금 사진, 아래: 다음 사진)을 세로로 놓고,
-  우측 메인 영역에는 위에 월~일 7열 한 줄 달력, 아래에 알림장과 할 일을 나란히 놓고 화면 높이(1024×660~768)에 스크롤 없이 맞춘다(목록은 패널 안에서 스크롤).
+  판 넷: 우리 집 앨범 · 오늘의 알림장(notice.today) · 2주 일정 · 우리 집 할 일.
+  달력은 이번 주와 다음 주 2주 치(14일)를 월~일 7열 × 2행으로 보여 준다.
+  아이패드 가로(>=900px)에서는 위에 2주 일정, 아래에 알림장과 할 일을 나란히, 맨 아래에 전체 폭 앨범(1:1 정사각형 사진 세 장 가로 나란히)을 놓고
+  화면 높이(1024×620~768)에 스크롤 없이 맞춘다(목록은 패널 안에서 스크롤).
 */
 
 :root {
+  /* 글씨체: 제목·포인트는 귀여운 디스플레이(Jua·Gaegu), 정보성 글자는 깔끔한 돋움체 */
+  --font-display: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --font-hand: Gaegu, "Apple SD Gothic Neo", sans-serif;
+  --font-info: Dotum, "돋움", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --wood: #a87144;
   --wood-hi: #c68e58;
   --wood-lo: #7c4f2c;
@@ -109,7 +114,7 @@ html, body { margin: 0; padding: 0; }
 html { background: var(--wood); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   min-height: 100vh;
-  font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-info);
   color: var(--ink);
   background-color: var(--wood);
   background-image: repeating-linear-gradient(91deg,
@@ -155,7 +160,7 @@ button { font-family: inherit; }
 }
 .clock-box { min-width: 0; }
 .date-line { font-size: 14.5px; font-weight: 600; color: var(--ink-soft); line-height: 1.3; letter-spacing: 0.01em; }
-.clock { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 44px; line-height: 1.02; color: var(--ink); white-space: nowrap; }
+.clock { font-family: var(--font-info); font-size: 44px; font-weight: 700; line-height: 1.02; color: var(--ink); white-space: nowrap; }
 .clock .sec { font-size: 20px; color: var(--ink-soft); margin-left: 1px; }
 
 /* 3일 날씨 (오늘 · 내일 · 모레) */
@@ -172,7 +177,7 @@ button { font-family: inherit; }
 .w-day-date { font-size: 11px; color: var(--ink-soft); margin-left: 4px; }
 .w-day-main { display: flex; align-items: baseline; margin-top: 1px; white-space: nowrap; }
 .w-day-icon { font-size: 20px; line-height: 1; margin-right: 4px; -webkit-align-self: center; align-self: center; }
-.w-day-temp { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 22px; line-height: 1.05; color: var(--ink); margin-right: 5px; }
+.w-day-temp { font-family: var(--font-info); font-size: 22px; font-weight: 700; line-height: 1.05; color: var(--ink); margin-right: 5px; }
 .w-day:not(.is-today) .w-day-temp { font-size: 14px; }
 .w-day-range { font-size: 11px; line-height: 1.25; color: var(--ink-soft); }
 .w-day-bot { display: flex; align-items: center; justify-content: space-between; margin-top: 1px; font-size: 12px; line-height: 1.3; white-space: nowrap; }
@@ -210,7 +215,7 @@ button { font-family: inherit; }
 .attr { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
 .attr a, .foot a { color: var(--ink-soft); text-decoration: underline; }
 
-/* ---------- 본문: 위에서 아래로 3단 (이번 주 일정 → 알림장·할 일 → 앨범) ---------- */
+/* ---------- 본문: 위에서 아래로 3단 (2주 일정 → 알림장·할 일 → 앨범) ---------- */
 .board {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -247,17 +252,17 @@ button { font-family: inherit; }
   display: inline-block;
   margin: 0 0 0 -3px;
   padding: 0 3px 2px;
-  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-display);
   font-weight: normal;
   font-size: 21px;
   line-height: 1.25;
   color: var(--ink);
   background: linear-gradient(to top, var(--accent-wash) 0, var(--accent-wash) 32%, transparent 32%);
 }
-.panel-note { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+.panel-note { font-family: var(--font-info); font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
 
 /* ---------- 앨범 (테두리·간격 없는 1:1 정사각형 사진 세 칸 — 어느 화면에서나 가로로 딱 붙어 나란히) ---------- */
-.album-count { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 15px; color: var(--ink-soft); }
+.album-count { font-family: var(--font-info); font-size: 15px; color: var(--ink-soft); }
 .album-line { display: flex; flex-direction: column-reverse; align-items: center; min-width: 0; }
 .polaroid { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: center; width: 100%; max-width: none; margin: 6px auto 4px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 0 rgba(120, 84, 44, 0.16), 0 6px 14px var(--shadow); }
 .pol-slot {
@@ -284,7 +289,7 @@ button { font-family: inherit; }
 .photo-idx {
   position: absolute; left: 6px; bottom: 6px; padding: 0 6px; border-radius: 8px;
   background: rgba(30, 20, 12, 0.6); color: #fff8ec;
-  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11.5px; line-height: 17px;
+  font-family: var(--font-info); font-size: 11.5px; line-height: 17px;
   pointer-events: none;
 }
 .photo-idx:empty { display: none; }
@@ -295,13 +300,13 @@ button { font-family: inherit; }
   -webkit-transform: translateX(-50%); transform: translateX(-50%);
   padding: 0 7px; border-radius: 8px;
   background: rgba(30, 20, 12, 0.62); color: #fff8ec;
-  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11.5px; line-height: 17px;
+  font-family: var(--font-info); font-size: 11.5px; line-height: 17px;
   white-space: nowrap; pointer-events: none;
 }
 .caption {
   display: flex; align-items: center; justify-content: center; text-align: center;
   min-height: 46px; padding: 8px 4px 2px;
-  font-family: Gaegu, "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-hand);
   font-size: 23px; line-height: 1.12; color: var(--ink);
   word-break: keep-all; overflow-wrap: break-word;
 }
@@ -351,7 +356,7 @@ button { font-family: inherit; }
 .album-add .caption-input { flex: 1 1 auto; margin-right: 7px; }
 .btn {
   height: 44px; padding: 0 14px;
-  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 16px; font-weight: normal;
+  font-family: var(--font-info); font-size: 16px; font-weight: normal;
   border-radius: 12px; border: 1.5px solid var(--accent);
   background: var(--accent); color: var(--accent-ink);
   cursor: pointer; white-space: nowrap;
@@ -362,7 +367,7 @@ button { font-family: inherit; }
 .btn.add-btn { flex: 0 0 auto; }
 .paper-input {
   height: 44px; padding: 0 10px; min-width: 0;
-  font-family: "Noto Sans KR", sans-serif; font-size: 15px; color: var(--ink);
+  font-family: var(--font-info); font-size: 15px; color: var(--ink);
   background: var(--paper-lo); border: 1.5px solid var(--edge); border-radius: 10px;
   -webkit-appearance: none; appearance: none;
   box-shadow: inset 0 1px 2px rgba(60, 36, 12, 0.12);
@@ -393,8 +398,8 @@ button { font-family: inherit; }
   border: 0; border-radius: 6px; outline: none;
   background-color: transparent;
   background-image: repeating-linear-gradient(180deg, transparent 0, transparent calc(1.5em - 1px), var(--rule) calc(1.5em - 1px), var(--rule) 1.5em);
-  font-family: Gaegu, "Apple SD Gothic Neo", sans-serif;
-  font-size: 20px; line-height: 1.5; color: var(--ink);
+  font-family: var(--font-info);
+  font-size: 16px; line-height: 1.5; color: var(--ink);
   resize: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
   -webkit-appearance: none; appearance: none;
 }
@@ -402,17 +407,17 @@ button { font-family: inherit; }
 .notice-text::placeholder { color: var(--ink-soft); opacity: 0.65; }
 .notice-text:focus { box-shadow: inset 0 0 0 1.5px var(--oak); }
 
-/* ---------- 이번 주 일정 (월~일 한 줄 달력, 7열 × 1행) ---------- */
+/* ---------- 2주 일정 (월~일 7열 × 2행: 1행 이번 주, 2행 다음 주) ---------- */
 .todo-list { list-style: none; margin: 2px 0 0; padding: 0; }
 .cal-scroll { min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cal-scroll::-webkit-scrollbar { height: 0; }
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   grid-gap: 5px;
   margin-top: 4px;
-  min-width: 600px;   /* 좁은 화면에서는 달력 한 줄만 옆으로 밀어 본다 */
+  min-width: 600px;   /* 좁은 화면에서는 달력 두 줄을 옆으로 밀어 본다 */
 }
 .cal-cell {
   position: relative;
@@ -425,12 +430,13 @@ button { font-family: inherit; }
   background: var(--paper-lo);
   overflow: hidden;
 }
+.cal-head { flex: 0 0 auto; display: flex; flex-direction: column; }
 .cal-date-row { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; min-height: 15px; padding: 0 1px; }
-.cal-date { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11px; line-height: 1.2; color: var(--ink-soft); white-space: nowrap; }
-.cal-today { display: inline-block; padding: 0 5px; border-radius: 7px; background: var(--accent); color: var(--accent-ink); font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 10.5px; line-height: 15px; font-weight: 700; white-space: nowrap; }
+.cal-date { font-family: var(--font-info); font-size: 11px; line-height: 1.2; color: var(--ink-soft); white-space: nowrap; }
+.cal-today { display: inline-block; padding: 0 5px; border-radius: 7px; background: var(--accent); color: var(--accent-ink); font-family: var(--font-info); font-size: 10.5px; line-height: 15px; font-weight: 700; white-space: nowrap; }
 .cal-day { flex: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; padding: 0 1px; }
-.cal-num { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 17px; line-height: 1.05; color: var(--ink); }
-.cal-dow { display: inline-block; padding: 0 4px; border-radius: 6px; background: var(--paper); border: 1px solid var(--edge); font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11px; line-height: 15px; color: var(--ink-soft); }
+.cal-num { font-family: var(--font-info); font-size: 17px; font-weight: 700; line-height: 1.05; color: var(--ink); }
+.cal-dow { display: inline-block; padding: 0 4px; border-radius: 6px; background: var(--paper); border: 1px solid var(--edge); font-family: var(--font-info); font-size: 11px; line-height: 15px; color: var(--ink-soft); }
 .cal-cell.is-sat .cal-num, .cal-cell.is-sat .cal-dow, .cal-cell.is-sat .cal-date { color: var(--sat); }
 .cal-cell.is-sun .cal-num, .cal-cell.is-sun .cal-dow, .cal-cell.is-sun .cal-date { color: var(--sun); }
 .cal-cell.is-today { border: 2px solid var(--accent); padding: 2px 2px 3px; background: var(--accent-wash); }
@@ -439,7 +445,7 @@ button { font-family: inherit; }
 .cal-pill {
   display: block; width: 100%; flex: 0 0 auto; margin-bottom: 3px; padding: 4px 5px;
   border: none; border-radius: 7px; background: var(--pill0-bg); color: var(--pill0-ink);
-  font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11.5px; font-weight: 700; line-height: 1.3;
+  font-family: var(--font-info); font-size: 11.5px; font-weight: 700; line-height: 1.3;
   text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
 }
 button.cal-pill { min-height: 44px; cursor: pointer; }
@@ -456,7 +462,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
 .cal-confirm .mini-btn { width: 100%; min-width: 0; height: 44px; margin: 0 0 3px; padding: 0 2px; font-size: 12.5px; }
 .cal-confirm .mini-btn:last-child { margin-bottom: 0; }
 .cal-other { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; margin-top: 1px; }
-.cal-other-k { margin-right: 6px; font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11.5px; line-height: 1.4; color: var(--ink-soft); white-space: nowrap; }
+.cal-other-k { margin-right: 6px; font-family: var(--font-info); font-size: 11.5px; line-height: 1.4; color: var(--ink-soft); white-space: nowrap; }
 .cal-other .cal-events { flex: 1 1 auto; flex-direction: row; flex-wrap: wrap; margin-top: 0; overflow: visible; }
 .cal-other .cal-pill { width: auto; flex: 0 0 auto; margin: 0 4px 3px 0; font-size: 11px; }
 .icon-btn {
@@ -479,12 +485,18 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
 .add-toggle {
   width: 100%; height: 44px; margin-top: 8px;
   border: 1.5px dashed var(--oak); border-radius: 12px; background: transparent;
-  color: var(--oak); font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 16px; cursor: pointer;
+  color: var(--oak); font-family: var(--font-info); font-size: 16px; cursor: pointer;
 }
 .add-toggle:active { background: var(--accent-wash); }
 .add-form { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .add-form .paper-input { flex: 1 1 120px; margin-bottom: 6px; }
-.add-form .date-input { flex: 0 0 84px; width: 84px; margin-right: 6px; text-align: center; }
+/* 날짜 고르기: 이번 주 7일 + 다음 주 7일, 14일 모두 고를 수 있는 드롭다운 */
+.add-form .date-pick { position: relative; flex: 0 0 auto; display: inline-block; margin: 0 6px 6px 0; }
+.add-form .date-pick .date-input { width: auto; margin: 0; padding: 0 24px 0 8px; text-align: left; cursor: pointer; }
+.add-form .date-pick::after {
+  content: ""; position: absolute; right: 9px; top: 50%; width: 0; height: 0; margin-top: -2px; pointer-events: none;
+  border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--oak);
+}
 .add-form .btn { margin: 0 0 6px 6px; }
 .form-msg { width: 100%; margin: 0 2px 4px; font-size: 13px; color: var(--accent); min-height: 0; }
 
@@ -495,7 +507,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   flex: 1 1 auto; min-width: 0; min-height: 48px;
   display: flex; align-items: center; text-align: left;
   padding: 6px 2px; border: none; background: transparent; color: var(--ink);
-  font-family: "Noto Sans KR", sans-serif; font-size: 16px; line-height: 1.36; cursor: pointer;
+  font-family: var(--font-info); font-size: 16px; line-height: 1.36; cursor: pointer;
 }
 .todo-main:active { background: var(--paper-lo); border-radius: 10px; }
 .checkbox {
@@ -515,7 +527,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   display: none; position: absolute; right: 46px; top: 50%; margin-top: -22px;
   width: 44px; height: 44px; padding-top: 10px;
   border: 2px solid var(--accent); border-radius: 50%;
-  color: var(--accent); font-family: Gaegu, Jua, sans-serif; font-weight: 700; font-size: 15px; line-height: 1.05; text-align: center;
+  color: var(--accent); font-family: var(--font-hand); font-weight: 700; font-size: 15px; line-height: 1.05; text-align: center;
   -webkit-transform: rotate(-11deg); transform: rotate(-11deg); opacity: 0.88; pointer-events: none;
 }
 .todo-item.done .stamp { display: block; }
@@ -544,7 +556,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .cal-pill { font-size: 10.5px; padding: 3px 3px; letter-spacing: -0.03em; }
 }
 
-/* 아이패드 가로(1024px 안팎): 위에서 아래로 3단 전체 폭 — 1단 일정(월~일 한 줄), 2단 알림장·할 일, 3단 앨범(사진 두 장 가로 나란히) */
+/* 아이패드 가로(1024px 안팎): 위에서 아래로 3단 전체 폭 — 1단 2주 일정(7열×2행), 2단 알림장·할 일, 3단 앨범(사진 세 장 가로 나란히) */
 @media (min-width: 900px) {
   .top { grid-template-columns: auto minmax(0, 1fr) auto; grid-gap: 4px 14px; margin: 0 2px 10px; }
   .air-box { grid-column: auto; display: block; text-align: right; }
@@ -594,7 +606,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
     padding-bottom: calc(4px + env(safe-area-inset-bottom));
   }
   .mat { height: 100%; min-height: 0; padding: 6px 10px 4px; border-radius: 16px; }
-  .top { margin: 0 2px 4px; grid-gap: 1px 10px; }
+  .top { margin: 0 2px 2px; grid-gap: 1px 10px; }
   .date-line { font-size: 12px; line-height: 1.2; }
   .clock { font-size: 34px; }
   .clock .sec { font-size: 14px; }
@@ -616,57 +628,60 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .air-chip { padding: 1px 7px; font-size: 11.5px; line-height: 1.4; }
   .air-station { margin: 1px 3px 0; font-size: 11px; }
   .attr { font-size: 11px; line-height: 1.35; }
-  .board { grid-gap: 8px 10px; }
-  .panel { padding: 5px 10px 5px; }
+  .board { grid-gap: 5px 10px; }
+  .panel { padding: 4px 10px 4px; }
   .panel-head { margin-bottom: 0; }
   .panel h2 { font-size: 17px; line-height: 1.15; }
   .panel-note { font-size: 12px; }
-  /* 1단: 전체 폭 월~일 한 줄 달력 (편집 모드의 '+ 일정 추가'는 헤더 오른쪽에 컴팩트하게) */
+  /* 1단: 전체 폭 2주 달력(7열 × 2행) — 한 칸의 날짜·요일을 한 줄에 두어 두 줄이 한 화면에 들어온다 */
   .sched { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head toggle" "cal cal" "form form"; align-items: center; }
   .sched > .panel-head { grid-area: head; }
   .sched > .cal-scroll { grid-area: cal; }
   .sched > .add-toggle { grid-area: toggle; width: auto; height: 26px; margin: 0 0 0 8px; padding: 0 10px; font-size: 12.5px; border-radius: 9px; }
   .sched > .add-form { grid-area: form; margin-top: 4px; }
   .cal-grid { grid-gap: 4px; margin-top: 2px; min-width: 0; }
-  .cal-cell { min-height: 0; padding: 2px 5px 3px; border-radius: 8px; }
-  .cal-cell.is-today { padding: 1px 4px 2px; }
-  .cal-date-row { min-height: 13px; }
-  .cal-date { font-size: 10.5px; }
-  .cal-today { padding: 0 5px; font-size: 10px; line-height: 13px; }
-  .cal-num { font-size: 18px; }
-  .cal-dow { padding: 0 4px; font-size: 10.5px; line-height: 13px; }
-  .cal-events { margin-top: 2px; }
-  .cal-pill { font-size: 11.5px; padding: 2px 4px; margin-bottom: 3px; letter-spacing: -0.02em; }
-  .cal-pill.is-static { padding: 2px 5px; }
-  button.cal-pill { min-height: 38px; }
-  .cal-confirm .mini-btn { height: 38px; }
-  .cal-other .cal-pill { font-size: 10.5px; }
+  .cal-cell { min-height: 0; padding: 1px 5px 1px; border-radius: 8px; }
+  .cal-cell.is-today { padding: 0 4px; }
+  .cal-head { flex-direction: row-reverse; align-items: center; justify-content: space-between; }
+  .cal-date-row { min-height: 0; padding: 0; }
+  .cal-date { font-size: 10px; }
+  .cal-today { padding: 0 5px; font-size: 10px; line-height: 14px; }
+  .cal-num { font-size: 16px; }
+  .cal-dow { padding: 0 4px; font-size: 10px; line-height: 13px; }
+  .cal-events { margin-top: 1px; }
+  .cal-pill { font-size: 10.5px; line-height: 1.25; padding: 1px 4px; margin-bottom: 2px; border-radius: 6px; letter-spacing: -0.02em; }
+  .cal-pill.is-static { padding: 1px 5px; }
+  button.cal-pill { min-height: 22px; }
+  .cal-confirm .mini-btn { height: 26px; font-size: 11.5px; }
+  .cal-other .cal-pill { font-size: 10px; }
   /* 2단: 알림장 · 할 일 */
-  .main-lower { grid-gap: 8px 10px; }
-  .notice { padding: 5px 10px 5px; }
+  .main-lower { grid-gap: 6px 10px; }
+  .notice { padding: 4px 10px 4px; }
   .notice-save { height: 28px; min-width: 46px; padding: 0 10px; font-size: 13px; border-radius: 9px; }
   .notice-msg { font-size: 12px; }
-  .notice-text { font-size: 15.5px; line-height: 1.45; margin-top: 0; }
+  .notice-text { font-size: 15px; line-height: 1.5; margin-top: 0; }
   .todo-list { margin-top: 0; }
   .todo-main { min-height: 32px; padding: 2px 2px; font-size: 14.5px; }
   .checkbox { width: 22px; height: 22px; margin-right: 8px; border-width: 2px; border-radius: 7px; }
   .todo-item.done .checkbox::after { left: 4px; top: 1px; width: 8px; height: 13px; border-width: 0 2.5px 2.5px 0; }
   .todo-item.done .todo-main { padding-right: 40px; }
   .stamp { width: 38px; height: 38px; margin-top: -19px; padding-top: 8px; font-size: 13px; }
-  .icon-btn { width: 38px; height: 38px; font-size: 20px; line-height: 38px; }
-  .add-toggle { height: 30px; margin-top: 3px; font-size: 13.5px; border-radius: 9px; }
+  .icon-btn { width: 36px; height: 36px; font-size: 19px; line-height: 36px; }
+  .add-toggle { height: 30px; margin-top: 2px; font-size: 13.5px; border-radius: 9px; }
   .add-form { margin-top: 3px; }
   .add-form .paper-input { height: 32px; font-size: 13px; margin-bottom: 4px; }
-  .add-form .date-input { flex: 0 0 70px; width: 70px; }
+  .add-form .date-pick { margin: 0 4px 4px 0; }
+  .add-form .date-pick .date-input { height: 32px; font-size: 12.5px; padding: 0 20px 0 6px; }
+  .add-form .date-pick::after { right: 7px; border-top-width: 4px; border-left-width: 3.5px; border-right-width: 3.5px; }
   .add-form .btn { height: 32px; font-size: 13px; }
   .form-msg { font-size: 12px; margin-bottom: 2px; }
   .empty-note { padding: 6px 2px; font-size: 13px; }
   /* 3단: 전체 폭 앨범 — 테두리·간격 없는 1:1 정사각형 사진 세 장 가로 나란히 + 캡션·컨트롤 한 줄 */
-  .album { padding: 5px 12px 5px; grid-gap: 4px 16px; }
+  .album { padding: 4px 12px 4px; grid-gap: 4px 16px; }
   .album .panel-head { margin-bottom: 0; }
   .album .panel-head h2 { font-size: 16.5px; }
   .album-count { font-size: 13px; }
-  .pol-slot { width: 204px; }
+  .pol-slot { width: 176px; }
   .photo-idx { left: 4px; bottom: 4px; padding: 0 5px; font-size: 10.5px; line-height: 15px; }
   .photo-del { top: 4px; right: 4px; width: 32px; height: 32px; font-size: 18px; line-height: 32px; }
   .photo-confirm { padding: 6px; font-size: 12px; }
@@ -702,7 +717,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   height: 32px; margin: 0; padding: 0 10px;
   border: 1.5px solid var(--edge); border-radius: 10px;
   background: var(--paper-lo); color: var(--ink);
-  font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-info);
   font-size: 12px; line-height: 1; cursor: pointer; white-space: nowrap;
   box-shadow: 0 1px 0 var(--edge);
 }
@@ -720,11 +735,11 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   background: var(--paper); color: var(--ink);
   border: 2px solid var(--wood); border-radius: 14px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-  font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-info);
   font-size: 14px; line-height: 1.55; text-align: left;
 }
 .sync-card h3 {
-  margin: 0 0 6px; font-family: Jua, "Noto Sans KR", sans-serif; font-weight: normal;
+  margin: 0 0 6px; font-family: var(--font-display); font-weight: normal;
   font-size: 22px; line-height: 1.2; color: var(--ink);
 }
 .sync-desc { margin: 0 0 8px; font-size: 13.5px; color: var(--ink-soft); }
@@ -786,7 +801,7 @@ body.is-locked { overflow: hidden; height: 100%; }
   -webkit-transform: rotate(-2deg); transform: rotate(-2deg);
   pointer-events: none;
 }
-.lock-title { margin: 0 0 4px; font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-weight: normal; font-size: 23px; line-height: 1.2; color: var(--ink); }
+.lock-title { margin: 0 0 4px; font-family: var(--font-display); font-weight: normal; font-size: 23px; line-height: 1.2; color: var(--ink); }
 .lock-desc { min-height: 20px; margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); }
 .lock-desc.is-warn { color: var(--accent); font-weight: 700; }
 .lock-dots { display: flex; justify-content: center; margin: 0 0 14px; }
@@ -795,7 +810,7 @@ body.is-locked { overflow: hidden; height: 100%; }
 .lock-keys { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); grid-gap: 10px; }
 .lock-key {
   height: 62px; min-height: 44px; padding: 0;
-  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 26px; line-height: 1;
+  font-family: var(--font-info); font-size: 26px; line-height: 1;
   border: 1.5px solid var(--edge); border-radius: 14px;
   background-color: var(--paper); color: var(--ink); cursor: pointer;
   box-shadow: 0 2px 0 var(--edge);
@@ -882,30 +897,30 @@ body.is-locked { overflow: hidden; height: 100%; }
 
   <main class="board">
 
-    <!-- 1단 (전체 폭): 이번 주 일정 — 월~일 7열 한 줄 달력 -->
-    <section class="panel sched" aria-label="이번 주 일정">
+    <!-- 1단 (전체 폭): 2주 일정 — 월~일 7열 × 2행 (1행 이번 주, 2행 다음 주) -->
+    <section class="panel sched" aria-label="2주 일정">
       <div class="panel-head">
-        <h2>이번 주 일정</h2>
-        <span class="panel-note" id="weekNote">12/28 ~ 1/3</span>
+        <h2>2주 일정</h2>
+        <span class="panel-note" id="weekNote">12/28 ~ 1/10</span>
       </div>
       <div class="cal-scroll">
-        <div class="cal-grid" id="schedList" role="list" aria-label="이번 주 달력"></div>
+        <div class="cal-grid" id="schedList" role="list" aria-label="2주 달력"></div>
       </div>
       <button type="button" class="add-toggle" id="schedToggle">+ 일정 추가</button>
       <form class="add-form" id="schedForm" hidden>
         <p class="form-msg" id="schedFormMsg"></p>
-        <input type="text" class="paper-input date-input" id="schedDate" maxlength="10" placeholder="12/29" autocomplete="off" aria-label="날짜 (월/일)">
+        <span class="date-pick"><select class="paper-input date-input" id="schedDate" aria-label="날짜 (이번 주·다음 주 14일)"></select></span>
         <input type="text" class="paper-input" id="schedText" maxlength="80" placeholder="일정 내용" autocomplete="off" aria-label="일정 내용">
         <button type="submit" class="btn">추가</button>
       </form>
     </section>
 
-    <!-- 2단 (좌/우 2분할): 유안 알림장 · 우리 집 할 일 -->
+    <!-- 2단 (좌/우 2분할): 하루 알림장 · 우리 집 할 일 -->
     <div class="main-lower">
 
-      <section class="panel notice" aria-label="유안 알림장">
+      <section class="panel notice" aria-label="하루 알림장">
         <div class="panel-head">
-          <h2 id="noticeTitle">유안 알림장</h2>
+          <h2 id="noticeTitle">하루 알림장</h2>
           <span class="notice-tools">
             <span class="notice-msg" id="noticeMsg" role="status"></span>
             <button type="button" class="btn tiny notice-save" id="noticeSave" aria-label="오늘의 알림장 저장">저장</button>
@@ -1197,9 +1212,13 @@ body.is-locked { overflow: hidden; height: 100%; }
     updated_at: '',
     notice: NOTICE_DEFAULT,
     schedules: [
-      { id: 'sched.tue', date: '12/29', day: '화', text: '유안 생일 반… · 히히호호', order: 20 },
+      { id: 'sched.tue', date: '12/29', day: '화', text: '하루 생일 반… · 히히호호', order: 20 },
       { id: 'sched.thu', date: '12/31', day: '목', text: '새해 전날', order: 30 },
-      { id: 'sched.fri', date: '1/1', day: '금', text: '신정 · 가스검침체크', order: 40 }
+      { id: 'sched.fri', date: '1/1', day: '금', text: '신정 · 가스검침체크', order: 40 },
+      { id: 'sched.next.tue', date: '1/5', day: '화', text: '히히호호', order: 50 },
+      { id: 'sched.next.fri', date: '1/8', day: '금', text: '히로시마', order: 60 },
+      { id: 'sched.next.sat', date: '1/9', day: '토', text: '히로시마', order: 70 },
+      { id: 'sched.next.sun', date: '1/10', day: '일', text: '히로시마', order: 80 }
     ],
     todos: [
       { id: 'med', text: '아침·저녁 어깨 약 복용', done: false, order: 10 },
@@ -1315,22 +1334,23 @@ body.is-locked { overflow: hidden; height: 100%; }
     if (!d) return null;
     return { date: mo + '/' + da, day: WEEK_KO[d.getDay()] };
   }
-  /* 이번 주 달력은 월~일 7일. 일요일 밤에는 다가오는 한 주(내일 월요일 시작)를 보여 준다. */
+  /* 2주 달력은 이번 주 월요일부터 다음 주 일요일까지 14일(월~일 7일 × 2행).
+     일요일 밤에는 다가오는 한 주(내일 월요일 시작)를 보여 준다. */
   function calendarWeekDays(d) {
     var base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     var dow = base.getDay();
     var offset = dow === 0 ? 1 : -(dow - 1);
     var out = [];
-    for (var i = 0; i < 7; i++) out.push(new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset + i));
+    for (var i = 0; i < 14; i++) out.push(new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset + i));
     return out;
   }
   function calendarRangeLabel(days) {
     var a = days[0], b = days[days.length - 1];
     return (a.getMonth() + 1) + '/' + a.getDate() + ' ~ ' + (b.getMonth() + 1) + '/' + b.getDate();
   }
-  /* 알림장 제목: 오늘 날짜가 들어간 "mm/dd(요일) 유안 알림장" (예: 12/27(일) 유안 알림장) */
+  /* 알림장 제목: 오늘 날짜가 들어간 "mm/dd(요일) 하루 알림장" (예: 12/27(일) 하루 알림장) */
   function noticeTitleText(d) {
-    return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + '(' + WEEK_KO[d.getDay()] + ') 유안 알림장';
+    return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + '(' + WEEK_KO[d.getDay()] + ') 하루 알림장';
   }
 
   /* ================= 화면 상태 ================= */
@@ -2050,7 +2070,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     bar.appendChild(makeActBtn('confirm-no', id, '아니요', 'mini-btn'));
     return bar;
   }
-  /* ----- 이번 주 달력 (월~일 7열 × 1행) ----- */
+  /* ----- 2주 달력 (월~일 7열 × 2행: 1행 이번 주, 2행 다음 주) ----- */
   function scheduleMatchesDate(item, dt) {
     var n = normalizeShort(item.date);
     if (!n) return false;
@@ -2098,31 +2118,51 @@ body.is-locked { overflow: hidden; height: 100%; }
     for (i = 0; i < items.length; i++) ev.appendChild(buildCalPill(items[i]));
     return ev;
   }
-  function buildCalCell(dt, items, today) {
+  function buildCalCell(dt, items, today, isNext) {
     var dow = dt.getDay();
     var isToday = dt.getFullYear() === today.getFullYear() && dt.getMonth() === today.getMonth() && dt.getDate() === today.getDate();
-    var cls = 'cal-cell' + (isToday ? ' is-today' : '') + (dow === 6 ? ' is-sat' : '') + (dow === 0 ? ' is-sun' : '');
+    var cls = 'cal-cell' + (isToday ? ' is-today' : '') + (dow === 6 ? ' is-sat' : '') + (dow === 0 ? ' is-sun' : '') + (isNext ? ' is-next' : '');
     var cell = el('div', cls);
     cell.setAttribute('role', 'listitem');
     cell.setAttribute('data-date', (dt.getMonth() + 1) + '/' + dt.getDate());
+    var head = el('div', 'cal-head');
     var dateRow = el('div', 'cal-date-row');
     if (isToday) dateRow.appendChild(el('span', 'cal-today', '오늘'));
     else dateRow.appendChild(el('span', 'cal-date', pad2(dt.getMonth() + 1) + '/' + pad2(dt.getDate())));
-    cell.appendChild(dateRow);
+    head.appendChild(dateRow);
     var dayRow = el('div', 'cal-day');
     dayRow.appendChild(el('span', 'cal-num', String(dt.getDate())));
     dayRow.appendChild(el('span', 'cal-dow', WEEK_KO[dow]));
-    cell.appendChild(dayRow);
+    head.appendChild(dayRow);
+    cell.appendChild(head);
     cell.appendChild(buildCalEvents(items));
     return cell;
   }
-  /* 이번 주(월~일) 밖에 있는 일정이 있을 때만 달력 아래 작은 줄로 보여 준다 */
+  /* 이번 주·다음 주 14일 밖에 있는 일정이 있을 때만 달력 아래 작은 줄로 보여 준다 */
   function buildCalOther(other) {
     var box = el('div', 'cal-other');
     box.setAttribute('role', 'listitem');
     box.appendChild(el('span', 'cal-other-k', '다른 날'));
     box.appendChild(buildCalEvents(other));
     return box;
+  }
+  /* '+ 일정 추가' 날짜 드롭다운: 이번 주 월~일 7일 + 다음 주 월~일 7일, 14일 모두 고를 수 있다 */
+  function fillSchedDateOptions(days, today) {
+    var sel = $('schedDate');
+    if (!sel) return;
+    var keep = sel.value;
+    var i, hasKeep = false;
+    clear(sel);
+    for (i = 0; i < days.length; i++) {
+      var d = days[i];
+      var val = dayKeyOf(d);
+      if (val === keep) hasKeep = true;
+      var opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = (i < 7 ? '' : '다음 주 ') + (d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' (' + WEEK_KO[d.getDay()] + ')';
+      sel.appendChild(opt);
+    }
+    sel.value = hasKeep ? keep : dayKeyOf(today);
   }
   function renderSchedule() {
     var grid = $('schedList');
@@ -2143,8 +2183,9 @@ body.is-locked { overflow: hidden; height: 100%; }
     }
     var wn = $('weekNote');
     if (wn) wn.textContent = calendarRangeLabel(days);
-    for (j = 0; j < days.length; j++) grid.appendChild(buildCalCell(days[j], buckets[j], today));
+    for (j = 0; j < days.length; j++) grid.appendChild(buildCalCell(days[j], buckets[j], today, j >= 7));
     if (other.length) grid.appendChild(buildCalOther(other));
+    fillSchedDateOptions(days, today);
   }
   function buildTodoItem(item) {
     var pending = state.pendingDelete && state.pendingDelete.kind === 'todo' && state.pendingDelete.id === item.id;
@@ -2216,7 +2257,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     toggle.textContent = open ? '닫기' : (kind === 'sched' ? '+ 일정 추가' : '+ 할 일 추가');
     $(kind + 'FormMsg').textContent = '';
     if (open) {
-      var first = $(kind === 'sched' ? 'schedDate' : 'todoInput');
+      var first = $(kind === 'sched' ? 'schedText' : 'todoInput');
       try { first.focus(); } catch (e) {}
     }
   }
@@ -2874,7 +2915,7 @@ body.is-locked { overflow: hidden; height: 100%; }
       if (!state.canEdit) { showReadOnlyMsg(); return; }
       var parsed = parseShortDate($('schedDate').value);
       if (!parsed) {
-        $('schedFormMsg').textContent = '날짜는 12/29 처럼 적어 주세요.';
+        $('schedFormMsg').textContent = '날짜를 골라 주세요.';
         try { $('schedDate').focus(); } catch (e) {}
         return;
       }
@@ -2885,7 +2926,7 @@ body.is-locked { overflow: hidden; height: 100%; }
         return;
       }
       addSchedule(parsed.date, parsed.day, t);
-      $('schedDate').value = '';
+      $('schedDate').value = dayKeyOf(new Date());
       $('schedText').value = '';
       setFormOpen('sched', false);
     });
