@@ -256,23 +256,23 @@ button { font-family: inherit; }
 }
 .panel-note { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
 
-/* ---------- 앨범 (1:1 정사각형 사진 두 칸 — 어느 화면에서나 가로로 나란히) ---------- */
+/* ---------- 앨범 (테두리·간격 없는 1:1 정사각형 사진 세 칸 — 어느 화면에서나 가로로 딱 붙어 나란히) ---------- */
 .album-count { font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 15px; color: var(--ink-soft); }
 .album-line { display: flex; flex-direction: column-reverse; align-items: center; min-width: 0; }
-.polaroid { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: center; width: 100%; max-width: none; margin: 6px auto 4px; }
+.polaroid { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: center; width: 100%; max-width: none; margin: 6px auto 4px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 0 rgba(120, 84, 44, 0.16), 0 6px 14px var(--shadow); }
 .pol-slot {
-  position: relative; flex: 1 1 0; width: auto; min-width: 0; max-width: 240px; margin: 0;
-  padding: 4px 4px 6px;
-  background: var(--polaroid);
-  border: 1px solid var(--polaroid-edge);
-  border-radius: 3px;
-  box-shadow: 0 2px 0 rgba(120, 84, 44, 0.18), 0 8px 14px var(--shadow);
+  position: relative; flex: 1 1 0; width: auto; min-width: 0; max-width: none; margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   -webkit-transform: none;
   transform: none;
 }
-.pol-slot + .pol-slot { margin-top: 0; margin-left: 8px; }
+.pol-slot + .pol-slot { margin-top: 0; margin-left: 0; }
 /* 사진 영역은 1:1 정사각형 (가로 폭에 맞춰 ::before가 같은 높이를 만든다) */
-.photo-area { position: relative; width: 100%; background: #2a1f18; overflow: hidden; border-radius: 2px; }
+.photo-area { position: relative; width: 100%; background: #2a1f18; overflow: hidden; border-radius: 0; }
 .photo-area::before { content: ""; display: block; padding-top: 100%; }
 .photo-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; background: #2a1f18; }
@@ -280,7 +280,7 @@ button { font-family: inherit; }
 .photo-frame.fade { -webkit-animation: fadeIn 0.45s ease; animation: fadeIn 0.45s ease; }
 @-webkit-keyframes fadeIn { from { opacity: 0.2; } to { opacity: 1; } }
 @keyframes fadeIn { from { opacity: 0.2; } to { opacity: 1; } }
-/* 각 칸의 순번 배지: 위 1/2, 아래 2/2 가 동시에 보인다 */
+/* 각 칸의 순번 배지: 1/5, 2/5, 3/5 가 동시에 보인다 */
 .photo-idx {
   position: absolute; left: 6px; bottom: 6px; padding: 0 6px; border-radius: 8px;
   background: rgba(30, 20, 12, 0.6); color: #fff8ec;
@@ -289,6 +289,15 @@ button { font-family: inherit; }
 }
 .photo-idx:empty { display: none; }
 .pol-slot.is-add-hint { cursor: pointer; }
+.pol-slot.is-add-hint .photo-area::after {
+  content: "+ 사진 추가";
+  position: absolute; left: 50%; bottom: 7px;
+  -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  padding: 0 7px; border-radius: 8px;
+  background: rgba(30, 20, 12, 0.62); color: #fff8ec;
+  font-family: Jua, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 11.5px; line-height: 17px;
+  white-space: nowrap; pointer-events: none;
+}
 .caption {
   display: flex; align-items: center; justify-content: center; text-align: center;
   min-height: 46px; padding: 8px 4px 2px;
@@ -556,7 +565,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .panel-head, .add-toggle, .add-form, .notice-tools { flex: 0 0 auto; }
   .notice-text { flex: 1 1 auto; min-height: 0; }
   .todo-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  /* 3단 앨범: 왼쪽에 제목·컨트롤·캡션, 오른쪽에 1:1 정사각형 사진 두 장 가로 나란히 */
+  /* 3단 앨범: 왼쪽에 제목·컨트롤·캡션, 오른쪽에 테두리·간격 없는 1:1 정사각형 사진 세 장 가로 나란히 */
   .album {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -571,8 +580,8 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .album-add { grid-area: add; }
   .album-msg { grid-area: msg; }
   .polaroid { grid-area: photos; display: flex; flex-direction: row; align-items: center; width: auto; max-width: none; margin: 0; }
-  .pol-slot { flex: 0 0 auto; width: 230px; max-width: none; margin: 0; -webkit-transform: none; transform: none; }
-  .pol-slot + .pol-slot { margin-top: 0; margin-left: 8px; -webkit-transform: none; transform: none; }
+  .pol-slot { flex: 0 0 auto; width: 200px; max-width: none; margin: 0; -webkit-transform: none; transform: none; }
+  .pol-slot + .pol-slot { margin-top: 0; margin-left: 0; -webkit-transform: none; transform: none; }
 }
 
 /* 아이패드 사파리 가로 뷰포트(1024×620 ~ 1024×768, 큰 아이패드 가로 포함): 스크롤 없이 한 화면에 */
@@ -652,13 +661,12 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .add-form .btn { height: 32px; font-size: 13px; }
   .form-msg { font-size: 12px; margin-bottom: 2px; }
   .empty-note { padding: 6px 2px; font-size: 13px; }
-  /* 3단: 전체 폭 앨범 — 1:1 정사각형 사진 두 장 가로 나란히 + 캡션·컨트롤 한 줄 */
+  /* 3단: 전체 폭 앨범 — 테두리·간격 없는 1:1 정사각형 사진 세 장 가로 나란히 + 캡션·컨트롤 한 줄 */
   .album { padding: 5px 12px 5px; grid-gap: 4px 16px; }
   .album .panel-head { margin-bottom: 0; }
   .album .panel-head h2 { font-size: 16.5px; }
   .album-count { font-size: 13px; }
-  .pol-slot { width: 234px; padding: 2px 5px 4px; border-radius: 3px;
-    box-shadow: 0 1px 0 rgba(120, 84, 44, 0.16), 0 5px 10px var(--shadow); }
+  .pol-slot { width: 204px; }
   .photo-idx { left: 4px; bottom: 4px; padding: 0 5px; font-size: 10.5px; line-height: 15px; }
   .photo-del { top: 4px; right: 4px; width: 32px; height: 32px; font-size: 18px; line-height: 32px; }
   .photo-confirm { padding: 6px; font-size: 12px; }
@@ -801,9 +809,13 @@ body.is-locked { overflow: hidden; height: 100%; }
 @keyframes lockShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
 
 @media (max-width: 659px) {
-  /* 폰에서도 사진 두 장이 가로로 나란히, 화면을 다 차지하지 않게 조금 작게 */
-  .pol-slot { max-width: 240px; }
-  .pol-slot + .pol-slot { margin-top: 0; margin-left: 8px; }
+  /* 폰에서도 사진 세 장이 화면 가로폭에 1:1 정사각형으로 딱 붙어 나란히 */
+  .polaroid { display: flex; flex-direction: row; width: 100%; max-width: none; }
+  .pol-slot { flex: 1 1 0; min-width: 0; max-width: none; }
+  .pol-slot + .pol-slot { margin-top: 0; margin-left: 0; }
+  .photo-confirm { padding: 5px 4px; font-size: 11px; line-height: 1.25; }
+  .photo-confirm .confirm-text { margin-bottom: 4px; }
+  .photo-confirm .btn { padding: 0 4px; font-size: 12px; margin: 0 2px; }
   .w-days { grid-gap: 3px; }
   .w-day { padding: 3px 5px 3px; border-radius: 8px; }
   .w-day-head { font-size: 10.5px; }
@@ -918,35 +930,47 @@ body.is-locked { overflow: hidden; height: 100%; }
 
     </div>
 
-    <!-- 3단 (전체 폭): 우리 집 앨범 — 1:1 정사각형 사진 두 장이 가로로 나란히 -->
+    <!-- 3단 (전체 폭): 우리 집 앨범 — 테두리·간격 없는 1:1 정사각형 사진 세 장이 가로로 딱 붙어 나란히 -->
     <section class="panel album" aria-label="우리 집 앨범">
       <div class="panel-head album-head">
         <h2>우리 집 앨범</h2>
-        <span class="album-count" id="albumCount">1 / 2</span>
+        <span class="album-count" id="albumCount">1 / 3</span>
       </div>
 
       <div class="polaroid">
-        <div class="pol-slot pol-top" id="slotTop">
+        <div class="pol-slot" id="slot1">
           <div class="photo-area">
-            <div class="photo-frame" id="photoFrame"></div>
-            <span class="photo-idx" id="photoIdxTop"></span>
-            <button type="button" class="photo-del" id="photoDel" aria-label="이 사진 지우기" hidden>×</button>
-            <div class="photo-confirm" id="photoConfirm" hidden>
+            <div class="photo-frame" id="photoFrame1"></div>
+            <span class="photo-idx" id="photoIdx1"></span>
+            <button type="button" class="photo-del" id="photoDel1" aria-label="이 사진 지우기" hidden>×</button>
+            <div class="photo-confirm" id="photoConfirm1" hidden>
               <span class="confirm-text">이 사진을 지울까요?</span>
-              <button type="button" class="btn tiny" id="photoDelYes">지우기</button>
-              <button type="button" class="btn tiny on-dark" id="photoDelNo">취소</button>
+              <button type="button" class="btn tiny" id="photoDelYes1">지우기</button>
+              <button type="button" class="btn tiny on-dark" id="photoDelNo1">취소</button>
             </div>
           </div>
         </div>
-        <div class="pol-slot pol-bottom" id="slotBottom">
+        <div class="pol-slot" id="slot2">
           <div class="photo-area">
-            <div class="photo-frame" id="photoFrameNext"></div>
-            <span class="photo-idx" id="photoIdxBottom"></span>
-            <button type="button" class="photo-del" id="photoDelNext" aria-label="다음 사진 지우기" hidden>×</button>
-            <div class="photo-confirm" id="photoConfirmNext" hidden>
+            <div class="photo-frame" id="photoFrame2"></div>
+            <span class="photo-idx" id="photoIdx2"></span>
+            <button type="button" class="photo-del" id="photoDel2" aria-label="다음 사진 지우기" hidden>×</button>
+            <div class="photo-confirm" id="photoConfirm2" hidden>
               <span class="confirm-text">이 사진을 지울까요?</span>
-              <button type="button" class="btn tiny" id="photoDelYesNext">지우기</button>
-              <button type="button" class="btn tiny on-dark" id="photoDelNoNext">취소</button>
+              <button type="button" class="btn tiny" id="photoDelYes2">지우기</button>
+              <button type="button" class="btn tiny on-dark" id="photoDelNo2">취소</button>
+            </div>
+          </div>
+        </div>
+        <div class="pol-slot" id="slot3">
+          <div class="photo-area">
+            <div class="photo-frame" id="photoFrame3"></div>
+            <span class="photo-idx" id="photoIdx3"></span>
+            <button type="button" class="photo-del" id="photoDel3" aria-label="세 번째 사진 지우기" hidden>×</button>
+            <div class="photo-confirm" id="photoConfirm3" hidden>
+              <span class="confirm-text">이 사진을 지울까요?</span>
+              <button type="button" class="btn tiny" id="photoDelYes3">지우기</button>
+              <button type="button" class="btn tiny on-dark" id="photoDelNo3">취소</button>
             </div>
           </div>
         </div>
@@ -2227,7 +2251,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     restartSlideTimer();
   }
   function slideCount() { return state.slides.length; }
-  /* 자동으로 넘어가는 것은 사진이 3장 이상일 때만 (2장은 위아래로 다 보이므로 그대로 둔다) */
+  /* 자동으로 넘어가는 것은 사진이 3장 이상일 때만 (2장은 두 칸에 다 보이므로 그대로 둔다) */
   function restartSlideTimer() {
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
     if (state.playing && state.photos.length >= 3) {
@@ -2245,11 +2269,15 @@ body.is-locked { overflow: hidden; height: 100%; }
     renderAlbum();
     restartSlideTimer();
   }
-  /* 아래 칸에 보여 줄 사진: 사진이 2장 이상이면 다음 사진, 1장이면 사진 추가 안내 그림 */
-  function belowSlide() {
+  /* 세 칸에 보여 줄 사진: k번째(0~2) 칸은 지금 사진부터 순서대로 다음 사진.
+     사진이 3장 미만이면 남는 뒤쪽 칸은 '사진 추가' 안내 그림 */
+  var SLOT_COUNT = 3;
+  function slotSlide(k) {
+    var real = state.photos.length;
     var n = state.slides.length;
-    if (state.photos.length === 0) return state.slides.length > 1 ? state.slides[1] : state.slides[0];
-    if (n >= 2) return state.slides[(state.index + 1) % n];
+    if (!n) return PLACEHOLDERS[1];
+    if (real === 0) return k === 0 ? state.slides[0] : PLACEHOLDERS[1];
+    if (k < real) return state.slides[(state.index + k) % n];
     return PLACEHOLDERS[1];
   }
   function isRealSlide(s) { return !!(s && !s.placeholder); }
@@ -2258,7 +2286,11 @@ body.is-locked { overflow: hidden; height: 100%; }
     frame.className = 'photo-frame';
     if (slide.placeholder) {
       var svg = $('ph-' + slide.key);
-      if (svg) frame.appendChild(svg.cloneNode(true));
+      if (svg) {
+        var pic = svg.cloneNode(true);
+        pic.removeAttribute('id');
+        frame.appendChild(pic);
+      }
     } else {
       var img = document.createElement('img');
       img.alt = slide.caption || '우리 가족 사진';
@@ -2274,33 +2306,29 @@ body.is-locked { overflow: hidden; height: 100%; }
     var n = slides.length;
     if (!n) return;
     if (state.index >= n) state.index = 0;
-    var top = slides[state.index];
-    var bottom = belowSlide();
+    var top = slotSlide(0);
     var real = state.photos.length;
-    var bottomReal = (real >= 2) && isRealSlide(bottom);
+    var editable = state.canEdit && !state.uploading;
+    var confirmId = state.photoConfirm || '';
 
-    fillPhotoFrame($('photoFrame'), top);
-    fillPhotoFrame($('photoFrameNext'), bottom);
-
-    // 각 칸의 순번 배지: 위 1/2, 아래 2/2
-    $('photoIdxTop').textContent = real ? ((state.index + 1) + '/' + real) : '';
-    $('photoIdxBottom').textContent = bottomReal ? (((state.index + 1) % real + 1) + '/' + real) : '';
+    for (var k = 0; k < SLOT_COUNT; k++) {
+      var num = k + 1;
+      var slide = slotSlide(k);
+      fillPhotoFrame($('photoFrame' + num), slide);
+      var realSlide = real > 0 && isRealSlide(slide);
+      var canDel = editable && isRealSlide(slide);
+      var conf = canDel && confirmId === slide.id;
+      // 각 칸의 순번 배지: 1/5, 2/5, 3/5
+      $('photoIdx' + num).textContent = realSlide ? (((state.index + k) % real + 1) + '/' + real) : '';
+      $('photoDel' + num).hidden = !canDel || conf;
+      $('photoConfirm' + num).hidden = !conf;
+      // 사진이 3장 미만일 때 남는 뒤쪽 칸은 '사진 추가' 안내 칸
+      var hint = !!(slide.placeholder && slide.key === 'add');
+      $('slot' + num).className = 'pol-slot' + (hint ? ' is-add-hint' : '');
+    }
 
     $('caption').textContent = top.placeholder ? top.caption : (top.caption || '우리 가족의 한 장면');
     $('albumCount').textContent = real ? ((state.index + 1) + ' / ' + real) : '';
-
-    var editable = state.canEdit && !state.uploading;
-    var confirmId = state.photoConfirm || '';
-    var topCanDel = editable && isRealSlide(top);
-    var botCanDel = editable && isRealSlide(bottom);
-    $('photoDel').hidden = !topCanDel || confirmId === top.id;
-    $('photoConfirm').hidden = !(topCanDel && confirmId === top.id);
-    $('photoDelNext').hidden = !botCanDel || confirmId === bottom.id;
-    $('photoConfirmNext').hidden = !(botCanDel && confirmId === bottom.id);
-
-    // 사진이 없거나 1장일 때 아래 칸은 '사진 추가' 안내 칸
-    var hint = !!bottom.placeholder && bottom.key === 'add';
-    $('slotBottom').className = 'pol-slot pol-bottom' + (hint ? ' is-add-hint' : '');
 
     var multi = real >= 2;
     $('albumControls').hidden = !multi;
@@ -2484,12 +2512,28 @@ body.is-locked { overflow: hidden; height: 100%; }
     showAlbumMsg('사진을 앨범에서 뗐어요.', 3000);
     commitLocal('photo');
   }
-  /* 위·아래 두 칸 중 어느 사진을 지우려는지 (state.photoConfirm = 사진 id) */
+  /* 세 칸 중 어느 사진을 지우려는지 (state.photoConfirm = 사진 id) */
   function askPhotoDelete(slide) {
     if (!slide || slide.placeholder || !slide.id) return;
     if (!state.canEdit) { showReadOnlyMsg(); return; }
     state.photoConfirm = slide.id;
     renderAlbum();
+  }
+  /* 세 칸 각각의 지우기 버튼·확인 창·'사진 추가' 안내 클릭 */
+  function bindAlbumSlot(k) {
+    var num = k + 1;
+    $('photoDel' + num).addEventListener('click', function () { askPhotoDelete(slotSlide(k)); });
+    $('photoDelNo' + num).addEventListener('click', function () {
+      state.photoConfirm = '';
+      renderAlbum();
+    });
+    $('photoDelYes' + num).addEventListener('click', function () {
+      if (state.photoConfirm) deletePhoto(state.photoConfirm);
+    });
+    $('slot' + num).addEventListener('click', function () {
+      if (!/(^|\s)is-add-hint(\s|$)/.test($('slot' + num).className)) return;
+      onAddPhotoClick();
+    });
   }
   function onAddPhotoClick() {
     if (!state.canEdit) { showReadOnlyMsg(); return; }
@@ -2798,28 +2842,8 @@ body.is-locked { overflow: hidden; height: 100%; }
       restartSlideTimer();
       renderAlbum();
     });
-    $('photoDel').addEventListener('click', function () { askPhotoDelete(state.slides[state.index]); });
-    $('photoDelNext').addEventListener('click', function () { askPhotoDelete(belowSlide()); });
-    $('photoDelNo').addEventListener('click', function () {
-      state.photoConfirm = '';
-      renderAlbum();
-    });
-    $('photoDelNoNext').addEventListener('click', function () {
-      state.photoConfirm = '';
-      renderAlbum();
-    });
-    $('photoDelYes').addEventListener('click', function () {
-      if (state.photoConfirm) deletePhoto(state.photoConfirm);
-    });
-    $('photoDelYesNext').addEventListener('click', function () {
-      if (state.photoConfirm) deletePhoto(state.photoConfirm);
-    });
+    for (var si = 0; si < SLOT_COUNT; si++) bindAlbumSlot(si);
     $('addPhotoBtn').addEventListener('click', onAddPhotoClick);
-    $('slotBottom').addEventListener('click', function () {
-      if (!/(^|\s)is-add-hint(\s|$)/.test($('slotBottom').className)) return;
-      if (!state.canEdit) { showReadOnlyMsg(); return; }
-      onAddPhotoClick();
-    });
     $('fileInput').addEventListener('change', onFilesChosen);
     $('refreshBtn').addEventListener('click', onRefreshWeather);
 
