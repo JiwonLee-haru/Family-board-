@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-28T02:04:00.258Z",
+  "updated_at": "2026-12-28T02:04:09.040Z",
   "notice": "•",
   "schedules": [
     {
@@ -51,6 +51,13 @@
       "day": "일",
       "text": "히로시마",
       "order": 80
+    },
+    {
+      "id": "smy6mvydmbd",
+      "date": "1/1",
+      "day": "금",
+      "text": "신정",
+      "order": 1798423449038
     }
   ],
   "todos": [
