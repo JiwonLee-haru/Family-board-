@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T16:01:15.409Z",
+  "updated_at": "2026-12-28T00:42:30.932Z",
   "notice": "•",
   "schedules": [
     {
@@ -38,6 +38,12 @@
       "text": "12/29 오전 유안이 케이크 보내기",
       "done": false,
       "order": 1798378996744
+    },
+    {
+      "id": "tmy6jyyz74f",
+      "text": "재활용품 챙기기",
+      "done": false,
+      "order": 1798418550931
     }
   ],
   "photos": [
