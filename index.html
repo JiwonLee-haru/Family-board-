@@ -26,7 +26,8 @@
   다크모드는 같은 식탁의 불을 끈 모습 — 월넛/에스프레소(#2c211a, #3a2c22) 바탕에 촛불 같은 앰버(#f39a6e) 강조.
 
   판 넷: 우리 집 앨범 · 오늘의 알림장(notice.today) · 주간일정 · 우리 집 할 일.
-  주간일정은 이번 주 월~일 7일을 7열 × 1행으로 보여 주고, 제목에 "주간일정 (yy/mm/dd - yy/mm/dd)" 날짜 범위를 적는다.
+  주간일정은 이번 주 월요일부터 다음 주 일요일까지 2주 치(14일)를 월~일 7열 × 2행(1행 이번 주, 2행 다음 주)으로 보여 주고,
+  제목에 "주간일정 (yy/mm/dd - yy/mm/dd)" 2주 날짜 범위를 적는다.
   할 일은 5개까지 한 화면에 들어가고 5개를 넘으면 5개씩 옆으로 넘긴다(옆으로 스와이프 또는 ‹ › 버튼).
   아이패드 가로(>=900px)에서는 위에 주간일정, 아래에 알림장과 할 일을 나란히, 맨 아래에 전체 폭 앨범(1:1 정사각형 사진 네 장 가로 나란히)을 놓고
   화면 높이(1024×620~768)에 스크롤 없이 맞춘다.
@@ -419,17 +420,17 @@ button { font-family: inherit; }
 .notice-text::placeholder { color: var(--ink-soft); opacity: 0.65; }
 .notice-text:focus { box-shadow: inset 0 0 0 1.5px var(--oak); }
 
-/* ---------- 주간일정 (이번 주 월~일 7열 × 1행) ---------- */
+/* ---------- 주간일정 (2주 치 14일: 월~일 7열 × 2행 — 1행 이번 주, 2행 다음 주) ---------- */
 .todo-list { list-style: none; margin: 2px 0 0; padding: 0; }
 .cal-scroll { min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cal-scroll::-webkit-scrollbar { height: 0; }
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   grid-gap: 5px;
   margin-top: 4px;
-  min-width: 600px;   /* 좁은 화면에서는 달력 한 줄을 옆으로 밀어 본다 */
+  min-width: 600px;   /* 좁은 화면에서는 달력 2주를 옆으로 밀어 본다 */
 }
 .cal-cell {
   position: relative;
@@ -674,27 +675,29 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .panel-head { margin-bottom: 0; }
   .panel h2 { font-size: 17px; line-height: 1.15; }
   .panel-note { font-size: 12px; }
-  /* 1단: 전체 폭 주간일정(7열 × 1행) — 한 칸의 날짜·요일을 한 줄에 두어 이번 주 7일이 한 화면에 들어온다 */
+  /* 1단: 전체 폭 주간일정(2주 치 14일, 월~일 7열 × 2행) — 한 칸의 날짜·요일을 한 줄에 두어 두 줄이 한 화면에 들어온다 */
   .sched { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head toggle" "cal cal" "form form"; align-items: center; }
   .sched > .panel-head { grid-area: head; }
   .sched > .cal-scroll { grid-area: cal; }
-  .sched > .add-toggle { grid-area: toggle; width: auto; height: 26px; margin: 0 0 0 8px; padding: 0 10px; font-size: 12.5px; border-radius: 9px; }
-  .sched > .add-form { grid-area: form; margin-top: 4px; }
+  .sched > .add-toggle { grid-area: toggle; width: auto; height: 24px; margin: 0 0 0 8px; padding: 0 10px; font-size: 12.5px; border-radius: 9px; }
+  .sched > .add-form { grid-area: form; margin-top: 3px; }
+  .sched > .add-form .paper-input, .sched > .add-form .btn { height: 30px; margin-bottom: 3px; }
+  .sched > .add-form .form-msg { margin-bottom: 0; }
   .cal-grid { grid-gap: 4px; margin-top: 2px; min-width: 0; }
-  /* 주간일정은 1행뿐이라 칸을 충분히 높게 잡아 이번 주 7일이 여유 있게 들어간다 */
-  .cal-cell { min-height: 124px; padding: 4px 6px 4px; border-radius: 9px; }
-  .cal-cell.is-today { padding: 3px 5px 3px; }
+  /* 두 행이 고르게 나뉘고, 칸 높이를 넓게 잡아 일정 뱃지가 여유 있게 들어간다 */
+  .cal-cell { min-height: 64px; padding: 2px 5px 2px; border-radius: 8px; }
+  .cal-cell.is-today { padding: 1px 4px 1px; }
   .cal-head { flex-direction: row-reverse; align-items: center; justify-content: space-between; }
   .cal-date-row { min-height: 0; padding: 0; }
   .cal-date { font-size: 10px; }
   .cal-today { padding: 0 5px; font-size: 10px; line-height: 14px; }
   .cal-num { font-size: 16px; }
   .cal-dow { padding: 0 4px; font-size: 10px; line-height: 13px; }
-  .cal-events { margin-top: 3px; }
-  .cal-pill { font-size: 11.5px; line-height: 1.3; padding: 4px 5px; margin-bottom: 3px; border-radius: 6px; letter-spacing: -0.02em; }
-  .cal-pill.is-static { padding: 3px 5px; }
-  button.cal-pill { min-height: 26px; }
-  .cal-confirm .mini-btn { height: 26px; font-size: 11.5px; }
+  .cal-events { margin-top: 1px; }
+  .cal-pill { font-size: 11px; line-height: 1.25; padding: 1px 4px; margin-bottom: 2px; border-radius: 6px; letter-spacing: -0.02em; }
+  .cal-pill.is-static { padding: 1px 5px; }
+  button.cal-pill { min-height: 20px; }
+  .cal-confirm .mini-btn { height: 24px; font-size: 11.5px; }
   .cal-other .cal-pill { font-size: 10px; }
   /* 2단: 알림장 · 할 일 (할 일은 줄간격·세로 여백을 절반으로 줄여 5개가 한 화면에 들어간다) */
   .main-lower { grid-gap: 6px 10px; }
@@ -716,12 +719,17 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .todo-page .confirm-msg { font-size: 11px; }
   .todo-page .mini-btn { height: 20px; min-width: 34px; padding: 0 6px; margin-left: 3px; font-size: 10.5px; border-radius: 6px; }
   .add-toggle { height: 30px; margin-top: 2px; font-size: 13.5px; border-radius: 9px; }
+  .todo > .add-toggle { height: 28px; }
   .add-form { margin-top: 3px; }
   .add-form .paper-input { height: 32px; font-size: 13px; margin-bottom: 4px; }
+  .todo > .add-form .paper-input, .todo > .add-form .btn { height: 30px; margin-bottom: 3px; }
+  .todo > .add-form .form-msg { margin-bottom: 0; }
   .add-form .date-pick { margin: 0 4px 4px 0; }
   .add-form .date-pick .date-input { height: 32px; font-size: 12.5px; padding: 0 20px 0 6px; }
   .add-form .date-pick::after { right: 7px; border-top-width: 4px; border-left-width: 3.5px; border-right-width: 3.5px; }
   .add-form .btn { height: 32px; font-size: 13px; }
+  .sched > .add-form .date-pick { margin-bottom: 3px; }
+  .sched > .add-form .date-pick .date-input { height: 30px; }
   .form-msg { font-size: 12px; margin-bottom: 2px; }
   .empty-note { padding: 6px 2px; font-size: 13px; }
   /* 3단: 전체 폭 앨범 — 테두리·간격 없는 1:1 정사각형 사진 네 장 가로 나란히 + 캡션·컨트롤 한 줄 */
@@ -729,7 +737,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .album .panel-head { margin-bottom: 0; }
   .album .panel-head h2 { font-size: 16.5px; }
   .album-count { font-size: 13px; }
-  .pol-slot { width: 140px; }
+  .pol-slot { width: 120px; }
   .photo-idx { left: 4px; bottom: 4px; padding: 0 5px; font-size: 10.5px; line-height: 15px; }
   .photo-del { top: 4px; right: 4px; width: 32px; height: 32px; font-size: 18px; line-height: 32px; }
   .photo-confirm { padding: 6px; font-size: 12px; }
@@ -945,13 +953,13 @@ body.is-locked { overflow: hidden; height: 100%; }
 
   <main class="board">
 
-    <!-- 1단 (전체 폭): 주간일정 — 이번 주 월~일 7열 × 1행 (다음 주 이후 일정은 데이터에만 두고 그 주가 되면 보인다) -->
+    <!-- 1단 (전체 폭): 주간일정 — 2주 치 14일을 월~일 7열 × 2행 (1행 이번 주, 2행 다음 주) -->
     <section class="panel sched" aria-label="주간일정">
       <div class="panel-head">
         <h2 id="schedTitle">주간일정</h2>
       </div>
       <div class="cal-scroll">
-        <div class="cal-grid" id="schedList" role="list" aria-label="주간 달력"></div>
+        <div class="cal-grid" id="schedList" role="list" aria-label="2주 달력"></div>
       </div>
       <button type="button" class="add-toggle" id="schedToggle">+ 일정 추가</button>
       <form class="add-form" id="schedForm" hidden>
@@ -1402,18 +1410,9 @@ body.is-locked { overflow: hidden; height: 100%; }
     if (!d) return null;
     return { date: mo + '/' + da, day: WEEK_KO[d.getDay()] };
   }
-  /* 주간일정은 이번 주 월요일부터 일요일까지 7일(월~일 7열 × 1행).
-     일요일 밤에는 다가오는 한 주(내일 월요일 시작)를 보여 준다. */
+  /* 주간일정은 이번 주 월요일부터 다음 주 일요일까지 2주 치 14일(월~일 7열 × 2행).
+     일요일 밤에는 다가오는 2주(내일 월요일 시작)를 보여 준다. */
   function calendarWeekDays(d) {
-    var base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    var dow = base.getDay();
-    var offset = dow === 0 ? 1 : -(dow - 1);
-    var out = [];
-    for (var i = 0; i < 7; i++) out.push(new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset + i));
-    return out;
-  }
-  /* '+ 일정 추가' 날짜 드롭다운용: 이번 주 7일 + 다음 주 7일 = 14일 */
-  function calendarTwoWeekDays(d) {
     var base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     var dow = base.getDay();
     var offset = dow === 0 ? 1 : -(dow - 1);
@@ -1424,7 +1423,7 @@ body.is-locked { overflow: hidden; height: 100%; }
   function shortYmd(d) {
     return pad2(d.getFullYear() % 100) + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate());
   }
-  /* 섹션 제목: "주간일정 (yy/mm/dd - yy/mm/dd)" (예: 주간일정 (26/12/28 - 27/01/03)) */
+  /* 섹션 제목: "주간일정 (yy/mm/dd - yy/mm/dd)" — 2주 기간 전체 (예: 주간일정 (26/12/28 - 27/01/10)) */
   function scheduleTitleText(days) {
     return '주간일정 (' + shortYmd(days[0]) + ' - ' + shortYmd(days[days.length - 1]) + ')';
   }
@@ -2176,7 +2175,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     bar.appendChild(makeActBtn('confirm-no', id, '아니요', 'mini-btn'));
     return bar;
   }
-  /* ----- 주간일정 (이번 주 월~일 7열 × 1행) ----- */
+  /* ----- 주간일정 (2주 치 14일: 월~일 7열 × 2행 — 1행 이번 주, 2행 다음 주) ----- */
   function scheduleMatchesDate(item, dt) {
     var n = normalizeShort(item.date);
     if (!n) return false;
@@ -2224,10 +2223,10 @@ body.is-locked { overflow: hidden; height: 100%; }
     for (i = 0; i < items.length; i++) ev.appendChild(buildCalPill(items[i]));
     return ev;
   }
-  function buildCalCell(dt, items, today) {
+  function buildCalCell(dt, items, today, isNext) {
     var dow = dt.getDay();
     var isToday = dt.getFullYear() === today.getFullYear() && dt.getMonth() === today.getMonth() && dt.getDate() === today.getDate();
-    var cls = 'cal-cell' + (isToday ? ' is-today' : '') + (dow === 6 ? ' is-sat' : '') + (dow === 0 ? ' is-sun' : '');
+    var cls = 'cal-cell' + (isToday ? ' is-today' : '') + (dow === 6 ? ' is-sat' : '') + (dow === 0 ? ' is-sun' : '') + (isNext ? ' is-next' : '');
     var cell = el('div', cls);
     cell.setAttribute('role', 'listitem');
     cell.setAttribute('data-date', (dt.getMonth() + 1) + '/' + dt.getDate());
@@ -2243,6 +2242,14 @@ body.is-locked { overflow: hidden; height: 100%; }
     cell.appendChild(head);
     cell.appendChild(buildCalEvents(items));
     return cell;
+  }
+  /* 2주(14일) 밖에 있는 일정이 있을 때만 달력 아래 작은 줄로 보여 준다 */
+  function buildCalOther(other) {
+    var box = el('div', 'cal-other');
+    box.setAttribute('role', 'listitem');
+    box.appendChild(el('span', 'cal-other-k', '다른 날'));
+    box.appendChild(buildCalEvents(other));
+    return box;
   }
   /* '+ 일정 추가' 날짜 드롭다운: 이번 주 월~일 7일 + 다음 주 월~일 7일, 14일 모두 고를 수 있다 */
   function fillSchedDateOptions(days, today) {
@@ -2269,18 +2276,21 @@ body.is-locked { overflow: hidden; height: 100%; }
     var today = new Date();
     var days = calendarWeekDays(today);
     var buckets = [];
+    var other = [];
     var i, j;
     for (j = 0; j < days.length; j++) buckets.push([]);
     for (i = 0; i < state.schedule.length; i++) {
-      /* 이번 주(월~일) 안의 일정만 달력에 단다. 다음 주 이후 일정은 지우지 않고 데이터에만 두었다가 그 주가 되면 보인다 */
+      var placed = false;
       for (j = 0; j < days.length; j++) {
-        if (scheduleMatchesDate(state.schedule[i], days[j])) { buckets[j].push(state.schedule[i]); break; }
+        if (scheduleMatchesDate(state.schedule[i], days[j])) { buckets[j].push(state.schedule[i]); placed = true; break; }
       }
+      if (!placed) other.push(state.schedule[i]);
     }
     var st = $('schedTitle');
     if (st) st.textContent = scheduleTitleText(days);
-    for (j = 0; j < days.length; j++) grid.appendChild(buildCalCell(days[j], buckets[j], today));
-    fillSchedDateOptions(calendarTwoWeekDays(today), today);
+    for (j = 0; j < days.length; j++) grid.appendChild(buildCalCell(days[j], buckets[j], today, j >= 7));
+    if (other.length) grid.appendChild(buildCalOther(other));
+    fillSchedDateOptions(days, today);
   }
   function buildTodoItem(item) {
     var pending = state.pendingDelete && state.pendingDelete.kind === 'todo' && state.pendingDelete.id === item.id;
