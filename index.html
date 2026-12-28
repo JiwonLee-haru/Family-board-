@@ -25,10 +25,11 @@
   GitHub Pages + 아이패드 미니 레티나(iOS 12 사파리)용: 순수 ES5, 높이는 100%만 사용, flex gap 대신 margin, 실시간 날씨는 Open-Meteo.
   다크모드는 같은 식탁의 불을 끈 모습 — 월넛/에스프레소(#2c211a, #3a2c22) 바탕에 촛불 같은 앰버(#f39a6e) 강조.
 
-  판 넷: 우리 집 앨범 · 오늘의 알림장(notice.today) · 2주 일정 · 우리 집 할 일.
-  달력은 이번 주와 다음 주 2주 치(14일)를 월~일 7열 × 2행으로 보여 준다.
-  아이패드 가로(>=900px)에서는 위에 2주 일정, 아래에 알림장과 할 일을 나란히, 맨 아래에 전체 폭 앨범(1:1 정사각형 사진 세 장 가로 나란히)을 놓고
-  화면 높이(1024×620~768)에 스크롤 없이 맞춘다(목록은 패널 안에서 스크롤).
+  판 넷: 우리 집 앨범 · 오늘의 알림장(notice.today) · 주간일정 · 우리 집 할 일.
+  주간일정은 이번 주 월~일 7일을 7열 × 1행으로 보여 주고, 제목에 "주간일정 (yy/mm/dd - yy/mm/dd)" 날짜 범위를 적는다.
+  할 일은 5개까지 한 화면에 들어가고 5개를 넘으면 5개씩 옆으로 넘긴다(옆으로 스와이프 또는 ‹ › 버튼).
+  아이패드 가로(>=900px)에서는 위에 주간일정, 아래에 알림장과 할 일을 나란히, 맨 아래에 전체 폭 앨범(1:1 정사각형 사진 네 장 가로 나란히)을 놓고
+  화면 높이(1024×620~768)에 스크롤 없이 맞춘다.
 */
 
 :root {
@@ -418,17 +419,17 @@ button { font-family: inherit; }
 .notice-text::placeholder { color: var(--ink-soft); opacity: 0.65; }
 .notice-text:focus { box-shadow: inset 0 0 0 1.5px var(--oak); }
 
-/* ---------- 2주 일정 (월~일 7열 × 2행: 1행 이번 주, 2행 다음 주) ---------- */
+/* ---------- 주간일정 (이번 주 월~일 7열 × 1행) ---------- */
 .todo-list { list-style: none; margin: 2px 0 0; padding: 0; }
 .cal-scroll { min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cal-scroll::-webkit-scrollbar { height: 0; }
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   grid-gap: 5px;
   margin-top: 4px;
-  min-width: 600px;   /* 좁은 화면에서는 달력 두 줄을 옆으로 밀어 본다 */
+  min-width: 600px;   /* 좁은 화면에서는 달력 한 줄을 옆으로 밀어 본다 */
 }
 .cal-cell {
   position: relative;
@@ -511,40 +512,70 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
 .add-form .btn { margin: 0 0 6px 6px; }
 .form-msg { width: 100%; margin: 0 2px 4px; font-size: 13px; color: var(--accent); min-height: 0; }
 
-/* ---------- 할 일 ---------- */
+/* ---------- 할 일 (한 줄 5개, 5개를 넘으면 5개씩 옆으로 넘김) ---------- */
+.todo-pager { min-width: 0; }
+.todo-track {
+  display: flex; flex-direction: row; align-items: flex-start;
+  margin: 2px 0 0; padding: 0;
+  overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory; -webkit-scroll-snap-type: x mandatory;
+}
+.todo-track::-webkit-scrollbar { height: 0; }
+.todo-page {
+  flex: 0 0 100%; width: 100%; min-width: 100%; max-width: 100%;
+  list-style: none; margin: 0; padding: 0;
+  scroll-snap-align: start; -webkit-scroll-snap-align: start;
+}
 .todo-item { position: relative; display: flex; align-items: center; border-bottom: 1px dashed var(--edge); }
 .todo-item:last-child { border-bottom: none; }
 .todo-main {
-  flex: 1 1 auto; min-width: 0; min-height: 48px;
+  flex: 1 1 auto; min-width: 0; min-height: 26px;
   display: flex; align-items: center; text-align: left;
-  padding: 6px 2px; border: none; background: transparent; color: var(--ink);
-  font-family: var(--font-info); font-size: 16px; line-height: 1.36; cursor: pointer;
+  padding: 1px 2px; border: none; background: transparent; color: var(--ink);
+  font-family: var(--font-info); font-size: 15px; line-height: 1.12; cursor: pointer;
 }
-.todo-main:active { background: var(--paper-lo); border-radius: 10px; }
+.todo-main:active { background: var(--paper-lo); border-radius: 8px; }
 .checkbox {
-  position: relative; flex: 0 0 auto; width: 26px; height: 26px; margin-right: 10px;
-  border: 2.5px solid var(--oak); border-radius: 8px; background: var(--paper);
+  position: relative; flex: 0 0 auto; width: 20px; height: 20px; margin-right: 7px;
+  border: 2px solid var(--oak); border-radius: 6px; background: var(--paper);
 }
 .todo-item.done .checkbox { background: var(--accent); border-color: var(--accent); }
 .todo-item.done .checkbox::after {
-  content: ""; position: absolute; left: 5px; top: 1px; width: 9px; height: 15px;
-  border: solid var(--accent-ink); border-width: 0 3px 3px 0;
+  content: ""; position: absolute; left: 4px; top: 0; width: 7px; height: 11px;
+  border: solid var(--accent-ink); border-width: 0 2.5px 2.5px 0;
   -webkit-transform: rotate(42deg); transform: rotate(42deg);
 }
 .todo-text { flex: 1 1 auto; min-width: 0; word-break: keep-all; overflow-wrap: break-word; }
 .todo-item.done .todo-text { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--accent); }
-.todo-item.done .todo-main { padding-right: 46px; }
+.todo-item.done .todo-main { padding-right: 32px; }
 .stamp {
-  display: none; position: absolute; right: 46px; top: 50%; margin-top: -22px;
-  width: 44px; height: 44px; padding-top: 10px;
+  display: none; position: absolute; right: 32px; top: 50%; margin-top: -14px;
+  width: 28px; height: 28px; padding-top: 6px;
   border: 2px solid var(--accent); border-radius: 50%;
-  color: var(--accent); font-family: var(--font-hand); font-weight: 700; font-size: 15px; line-height: 1.05; text-align: center;
+  color: var(--accent); font-family: var(--font-hand); font-weight: 700; font-size: 11px; line-height: 1.05; text-align: center;
   -webkit-transform: rotate(-11deg); transform: rotate(-11deg); opacity: 0.88; pointer-events: none;
 }
 .todo-item.done .stamp { display: block; }
 .todo-item.done.just .stamp { -webkit-animation: stampIn 0.28s ease-out; animation: stampIn 0.28s ease-out; }
 @-webkit-keyframes stampIn { 0% { -webkit-transform: rotate(-11deg) scale(1.9); opacity: 0; } 100% { -webkit-transform: rotate(-11deg) scale(1); opacity: 0.88; } }
 @keyframes stampIn { 0% { transform: rotate(-11deg) scale(1.9); opacity: 0; } 100% { transform: rotate(-11deg) scale(1); opacity: 0.88; } }
+.todo-item .icon-btn { width: 26px; height: 26px; line-height: 26px; font-size: 18px; }
+.todo-tools { display: inline-flex; align-items: center; min-width: 0; }
+.todo-nav { display: inline-flex; align-items: center; margin-left: 8px; }
+.todo-arrow {
+  width: 30px; height: 30px; margin: 0; padding: 0;
+  border: 1.5px solid var(--edge); border-radius: 8px; background: var(--paper-lo); color: var(--ink);
+  font-family: var(--font-info); font-size: 19px; line-height: 1; cursor: pointer;
+  box-shadow: 0 1px 0 var(--edge);
+}
+.todo-arrow:active { -webkit-transform: translateY(1px); transform: translateY(1px); box-shadow: none; background: var(--accent-wash); }
+.todo-arrow[disabled] { opacity: 0.32; cursor: default; }
+.todo-page-ind { min-width: 30px; margin: 0 4px; text-align: center; font-family: var(--font-info); font-size: 12px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.todo-page .confirm-bar { min-height: 32px; }
+.todo-page .confirm-msg { font-size: 12.5px; }
+.todo-page .mini-btn { height: 30px; min-width: 42px; padding: 0 8px; margin-left: 4px; font-size: 12.5px; }
+.todo .panel-head { align-items: center; }
 .empty-note { padding: 10px 2px; font-size: 14px; color: var(--ink-soft); }
 .main-lower { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 14px 13px; align-items: stretch; min-height: 0; }
 
@@ -587,8 +618,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .panel { display: flex; flex-direction: column; min-height: 0; }
   .panel-head, .add-toggle, .add-form, .notice-tools { flex: 0 0 auto; }
   .notice-text { flex: 1 1 auto; min-height: 0; }
-  .todo-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  /* 3단 앨범: 왼쪽에 제목·컨트롤·캡션, 오른쪽에 테두리·간격 없는 1:1 정사각형 사진 세 장 가로 나란히 */
+  /* 3단 앨범: 왼쪽에 제목·컨트롤·캡션, 오른쪽에 테두리·간격 없는 1:1 정사각형 사진 네 장 가로 나란히 */
   .album {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -603,7 +633,7 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .album-add { grid-area: add; }
   .album-msg { grid-area: msg; }
   .polaroid { grid-area: photos; display: flex; flex-direction: row; align-items: center; width: auto; max-width: none; margin: 0; }
-  .pol-slot { flex: 0 0 auto; width: 200px; max-width: none; margin: 0; -webkit-transform: none; transform: none; }
+  .pol-slot { flex: 0 0 auto; width: 170px; max-width: none; margin: 0; -webkit-transform: none; transform: none; }
   .pol-slot + .pol-slot { margin-top: 0; margin-left: 0; -webkit-transform: none; transform: none; }
 }
 
@@ -644,40 +674,47 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .panel-head { margin-bottom: 0; }
   .panel h2 { font-size: 17px; line-height: 1.15; }
   .panel-note { font-size: 12px; }
-  /* 1단: 전체 폭 2주 달력(7열 × 2행) — 한 칸의 날짜·요일을 한 줄에 두어 두 줄이 한 화면에 들어온다 */
+  /* 1단: 전체 폭 주간일정(7열 × 1행) — 한 칸의 날짜·요일을 한 줄에 두어 이번 주 7일이 한 화면에 들어온다 */
   .sched { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head toggle" "cal cal" "form form"; align-items: center; }
   .sched > .panel-head { grid-area: head; }
   .sched > .cal-scroll { grid-area: cal; }
   .sched > .add-toggle { grid-area: toggle; width: auto; height: 26px; margin: 0 0 0 8px; padding: 0 10px; font-size: 12.5px; border-radius: 9px; }
   .sched > .add-form { grid-area: form; margin-top: 4px; }
   .cal-grid { grid-gap: 4px; margin-top: 2px; min-width: 0; }
-  .cal-cell { min-height: 0; padding: 1px 5px 1px; border-radius: 8px; }
-  .cal-cell.is-today { padding: 0 4px; }
+  /* 주간일정은 1행뿐이라 칸을 충분히 높게 잡아 이번 주 7일이 여유 있게 들어간다 */
+  .cal-cell { min-height: 124px; padding: 4px 6px 4px; border-radius: 9px; }
+  .cal-cell.is-today { padding: 3px 5px 3px; }
   .cal-head { flex-direction: row-reverse; align-items: center; justify-content: space-between; }
   .cal-date-row { min-height: 0; padding: 0; }
   .cal-date { font-size: 10px; }
   .cal-today { padding: 0 5px; font-size: 10px; line-height: 14px; }
   .cal-num { font-size: 16px; }
   .cal-dow { padding: 0 4px; font-size: 10px; line-height: 13px; }
-  .cal-events { margin-top: 1px; }
-  .cal-pill { font-size: 10.5px; line-height: 1.25; padding: 1px 4px; margin-bottom: 2px; border-radius: 6px; letter-spacing: -0.02em; }
-  .cal-pill.is-static { padding: 1px 5px; }
-  button.cal-pill { min-height: 22px; }
+  .cal-events { margin-top: 3px; }
+  .cal-pill { font-size: 11.5px; line-height: 1.3; padding: 4px 5px; margin-bottom: 3px; border-radius: 6px; letter-spacing: -0.02em; }
+  .cal-pill.is-static { padding: 3px 5px; }
+  button.cal-pill { min-height: 26px; }
   .cal-confirm .mini-btn { height: 26px; font-size: 11.5px; }
   .cal-other .cal-pill { font-size: 10px; }
-  /* 2단: 알림장 · 할 일 */
+  /* 2단: 알림장 · 할 일 (할 일은 줄간격·세로 여백을 절반으로 줄여 5개가 한 화면에 들어간다) */
   .main-lower { grid-gap: 6px 10px; }
   .notice { padding: 4px 10px 4px; }
   .notice-save { height: 28px; min-width: 46px; padding: 0 10px; font-size: 13px; border-radius: 9px; }
   .notice-msg { font-size: 12px; }
   .notice-text { font-size: 15px; line-height: 1.5; margin-top: 0; }
-  .todo-list { margin-top: 0; }
-  .todo-main { min-height: 32px; padding: 2px 2px; font-size: 14.5px; }
-  .checkbox { width: 22px; height: 22px; margin-right: 8px; border-width: 2px; border-radius: 7px; }
-  .todo-item.done .checkbox::after { left: 4px; top: 1px; width: 8px; height: 13px; border-width: 0 2.5px 2.5px 0; }
-  .todo-item.done .todo-main { padding-right: 40px; }
-  .stamp { width: 38px; height: 38px; margin-top: -19px; padding-top: 8px; font-size: 13px; }
-  .icon-btn { width: 36px; height: 36px; font-size: 19px; line-height: 36px; }
+  .todo-track { margin-top: 0; }
+  .todo-main { min-height: 19px; padding: 0 2px; font-size: 13.5px; line-height: 1.1; }
+  .checkbox { width: 16px; height: 16px; margin-right: 6px; border-width: 1.5px; border-radius: 5px; }
+  .todo-item.done .checkbox::after { left: 3px; top: 0; width: 5px; height: 8px; border-width: 0 2px 2px 0; }
+  .todo-item.done .todo-main { padding-right: 24px; }
+  .stamp { right: 24px; width: 22px; height: 22px; margin-top: -11px; padding-top: 5px; border-width: 1.5px; font-size: 9.5px; }
+  .todo-item .icon-btn { width: 18px; height: 18px; font-size: 14px; line-height: 18px; border-radius: 5px; }
+  .todo-arrow { width: 24px; height: 24px; font-size: 15px; border-radius: 7px; }
+  .todo-page-ind { min-width: 24px; margin: 0 2px; font-size: 11px; }
+  .todo-nav { margin-left: 6px; }
+  .todo-page .confirm-bar { min-height: 20px; }
+  .todo-page .confirm-msg { font-size: 11px; }
+  .todo-page .mini-btn { height: 20px; min-width: 34px; padding: 0 6px; margin-left: 3px; font-size: 10.5px; border-radius: 6px; }
   .add-toggle { height: 30px; margin-top: 2px; font-size: 13.5px; border-radius: 9px; }
   .add-form { margin-top: 3px; }
   .add-form .paper-input { height: 32px; font-size: 13px; margin-bottom: 4px; }
@@ -687,12 +724,12 @@ button.cal-pill:active { -webkit-transform: translateY(1px); transform: translat
   .add-form .btn { height: 32px; font-size: 13px; }
   .form-msg { font-size: 12px; margin-bottom: 2px; }
   .empty-note { padding: 6px 2px; font-size: 13px; }
-  /* 3단: 전체 폭 앨범 — 테두리·간격 없는 1:1 정사각형 사진 세 장 가로 나란히 + 캡션·컨트롤 한 줄 */
+  /* 3단: 전체 폭 앨범 — 테두리·간격 없는 1:1 정사각형 사진 네 장 가로 나란히 + 캡션·컨트롤 한 줄 */
   .album { padding: 4px 12px 4px; grid-gap: 4px 16px; }
   .album .panel-head { margin-bottom: 0; }
   .album .panel-head h2 { font-size: 16.5px; }
   .album-count { font-size: 13px; }
-  .pol-slot { width: 176px; }
+  .pol-slot { width: 140px; }
   .photo-idx { left: 4px; bottom: 4px; padding: 0 5px; font-size: 10.5px; line-height: 15px; }
   .photo-del { top: 4px; right: 4px; width: 32px; height: 32px; font-size: 18px; line-height: 32px; }
   .photo-confirm { padding: 6px; font-size: 12px; }
@@ -908,14 +945,13 @@ body.is-locked { overflow: hidden; height: 100%; }
 
   <main class="board">
 
-    <!-- 1단 (전체 폭): 2주 일정 — 월~일 7열 × 2행 (1행 이번 주, 2행 다음 주) -->
-    <section class="panel sched" aria-label="2주 일정">
+    <!-- 1단 (전체 폭): 주간일정 — 이번 주 월~일 7열 × 1행 (다음 주 이후 일정은 데이터에만 두고 그 주가 되면 보인다) -->
+    <section class="panel sched" aria-label="주간일정">
       <div class="panel-head">
-        <h2>2주 일정</h2>
-        <span class="panel-note" id="weekNote">12/28 ~ 1/10</span>
+        <h2 id="schedTitle">주간일정</h2>
       </div>
       <div class="cal-scroll">
-        <div class="cal-grid" id="schedList" role="list" aria-label="2주 달력"></div>
+        <div class="cal-grid" id="schedList" role="list" aria-label="주간 달력"></div>
       </div>
       <button type="button" class="add-toggle" id="schedToggle">+ 일정 추가</button>
       <form class="add-form" id="schedForm" hidden>
@@ -943,9 +979,18 @@ body.is-locked { overflow: hidden; height: 100%; }
       <section class="panel todo" aria-label="우리 집 할 일">
         <div class="panel-head">
           <h2>우리 집 할 일</h2>
-          <span class="panel-note" id="todoCount"></span>
+          <span class="todo-tools">
+            <span class="panel-note" id="todoCount"></span>
+            <span class="todo-nav" id="todoNav" hidden>
+              <button type="button" class="todo-arrow" id="todoPrev" aria-label="이전 할 일">‹</button>
+              <span class="todo-page-ind" id="todoPageInd" aria-live="polite">1/1</span>
+              <button type="button" class="todo-arrow" id="todoNext" aria-label="다음 할 일">›</button>
+            </span>
+          </span>
         </div>
-        <ul class="todo-list" id="todoList"></ul>
+        <div class="todo-pager">
+          <div class="todo-track" id="todoList" role="list" aria-label="우리 집 할 일 목록"></div>
+        </div>
         <button type="button" class="add-toggle" id="todoToggle">+ 할 일 추가</button>
         <form class="add-form" id="todoForm" hidden>
           <p class="form-msg" id="todoFormMsg"></p>
@@ -956,11 +1001,11 @@ body.is-locked { overflow: hidden; height: 100%; }
 
     </div>
 
-    <!-- 3단 (전체 폭): 우리 집 앨범 — 테두리·간격 없는 1:1 정사각형 사진 세 장이 가로로 딱 붙어 나란히 -->
+    <!-- 3단 (전체 폭): 우리 집 앨범 — 테두리·간격 없는 1:1 정사각형 사진 네 장이 가로로 딱 붙어 나란히 -->
     <section class="panel album" aria-label="우리 집 앨범">
       <div class="panel-head album-head">
         <h2>우리 집 앨범</h2>
-        <span class="album-count" id="albumCount">1 / 3</span>
+        <span class="album-count" id="albumCount">1 / 4</span>
       </div>
 
       <div class="polaroid">
@@ -997,6 +1042,18 @@ body.is-locked { overflow: hidden; height: 100%; }
               <span class="confirm-text">이 사진을 지울까요?</span>
               <button type="button" class="btn tiny" id="photoDelYes3">지우기</button>
               <button type="button" class="btn tiny on-dark" id="photoDelNo3">취소</button>
+            </div>
+          </div>
+        </div>
+        <div class="pol-slot" id="slot4">
+          <div class="photo-area">
+            <div class="photo-frame" id="photoFrame4"></div>
+            <span class="photo-idx" id="photoIdx4"></span>
+            <button type="button" class="photo-del" id="photoDel4" aria-label="네 번째 사진 지우기" hidden>×</button>
+            <div class="photo-confirm" id="photoConfirm4" hidden>
+              <span class="confirm-text">이 사진을 지울까요?</span>
+              <button type="button" class="btn tiny" id="photoDelYes4">지우기</button>
+              <button type="button" class="btn tiny on-dark" id="photoDelNo4">취소</button>
             </div>
           </div>
         </div>
@@ -1345,9 +1402,18 @@ body.is-locked { overflow: hidden; height: 100%; }
     if (!d) return null;
     return { date: mo + '/' + da, day: WEEK_KO[d.getDay()] };
   }
-  /* 2주 달력은 이번 주 월요일부터 다음 주 일요일까지 14일(월~일 7일 × 2행).
+  /* 주간일정은 이번 주 월요일부터 일요일까지 7일(월~일 7열 × 1행).
      일요일 밤에는 다가오는 한 주(내일 월요일 시작)를 보여 준다. */
   function calendarWeekDays(d) {
+    var base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var dow = base.getDay();
+    var offset = dow === 0 ? 1 : -(dow - 1);
+    var out = [];
+    for (var i = 0; i < 7; i++) out.push(new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset + i));
+    return out;
+  }
+  /* '+ 일정 추가' 날짜 드롭다운용: 이번 주 7일 + 다음 주 7일 = 14일 */
+  function calendarTwoWeekDays(d) {
     var base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     var dow = base.getDay();
     var offset = dow === 0 ? 1 : -(dow - 1);
@@ -1355,9 +1421,12 @@ body.is-locked { overflow: hidden; height: 100%; }
     for (var i = 0; i < 14; i++) out.push(new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset + i));
     return out;
   }
-  function calendarRangeLabel(days) {
-    var a = days[0], b = days[days.length - 1];
-    return (a.getMonth() + 1) + '/' + a.getDate() + ' ~ ' + (b.getMonth() + 1) + '/' + b.getDate();
+  function shortYmd(d) {
+    return pad2(d.getFullYear() % 100) + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate());
+  }
+  /* 섹션 제목: "주간일정 (yy/mm/dd - yy/mm/dd)" (예: 주간일정 (26/12/28 - 27/01/03)) */
+  function scheduleTitleText(days) {
+    return '주간일정 (' + shortYmd(days[0]) + ' - ' + shortYmd(days[days.length - 1]) + ')';
   }
   /* 알림장 제목: 오늘 날짜가 들어간 "mm/dd(요일) 하루 알림장" (예: 12/27(일) 하루 알림장) */
   function noticeTitleText(d) {
@@ -1397,6 +1466,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     /* 목록 */
     schedule: [],
     todos: [],
+    todoPage: 0,
     pendingDelete: null,
     justDone: null
   };
@@ -1434,8 +1504,8 @@ body.is-locked { overflow: hidden; height: 100%; }
       $('dateLine').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEK_KO[d.getDay()] + '요일';
       var nt = $('noticeTitle');
       if (nt) nt.textContent = noticeTitleText(d);
-      var wn = $('weekNote');
-      if (wn) wn.textContent = calendarRangeLabel(calendarWeekDays(d));
+      var st = $('schedTitle');
+      if (st) st.textContent = scheduleTitleText(calendarWeekDays(d));
       if (state.board) renderSchedule();
     }
   }
@@ -2058,6 +2128,8 @@ body.is-locked { overflow: hidden; height: 100%; }
     sortByOrder(state.board.todos);
     state.pendingDelete = null;
     state.todos = state.board.todos.slice();
+    /* 새 항목이 붙은 쪽(마지막 쪽)을 보여 준다 */
+    state.todoPage = Math.floor((state.todos.length - 1) / TODO_PAGE_SIZE);
     renderTodos();
     commitLocal('todo');
     return true;
@@ -2104,7 +2176,7 @@ body.is-locked { overflow: hidden; height: 100%; }
     bar.appendChild(makeActBtn('confirm-no', id, '아니요', 'mini-btn'));
     return bar;
   }
-  /* ----- 2주 달력 (월~일 7열 × 2행: 1행 이번 주, 2행 다음 주) ----- */
+  /* ----- 주간일정 (이번 주 월~일 7열 × 1행) ----- */
   function scheduleMatchesDate(item, dt) {
     var n = normalizeShort(item.date);
     if (!n) return false;
@@ -2152,10 +2224,10 @@ body.is-locked { overflow: hidden; height: 100%; }
     for (i = 0; i < items.length; i++) ev.appendChild(buildCalPill(items[i]));
     return ev;
   }
-  function buildCalCell(dt, items, today, isNext) {
+  function buildCalCell(dt, items, today) {
     var dow = dt.getDay();
     var isToday = dt.getFullYear() === today.getFullYear() && dt.getMonth() === today.getMonth() && dt.getDate() === today.getDate();
-    var cls = 'cal-cell' + (isToday ? ' is-today' : '') + (dow === 6 ? ' is-sat' : '') + (dow === 0 ? ' is-sun' : '') + (isNext ? ' is-next' : '');
+    var cls = 'cal-cell' + (isToday ? ' is-today' : '') + (dow === 6 ? ' is-sat' : '') + (dow === 0 ? ' is-sun' : '');
     var cell = el('div', cls);
     cell.setAttribute('role', 'listitem');
     cell.setAttribute('data-date', (dt.getMonth() + 1) + '/' + dt.getDate());
@@ -2171,14 +2243,6 @@ body.is-locked { overflow: hidden; height: 100%; }
     cell.appendChild(head);
     cell.appendChild(buildCalEvents(items));
     return cell;
-  }
-  /* 이번 주·다음 주 14일 밖에 있는 일정이 있을 때만 달력 아래 작은 줄로 보여 준다 */
-  function buildCalOther(other) {
-    var box = el('div', 'cal-other');
-    box.setAttribute('role', 'listitem');
-    box.appendChild(el('span', 'cal-other-k', '다른 날'));
-    box.appendChild(buildCalEvents(other));
-    return box;
   }
   /* '+ 일정 추가' 날짜 드롭다운: 이번 주 월~일 7일 + 다음 주 월~일 7일, 14일 모두 고를 수 있다 */
   function fillSchedDateOptions(days, today) {
@@ -2205,21 +2269,18 @@ body.is-locked { overflow: hidden; height: 100%; }
     var today = new Date();
     var days = calendarWeekDays(today);
     var buckets = [];
-    var other = [];
     var i, j;
     for (j = 0; j < days.length; j++) buckets.push([]);
     for (i = 0; i < state.schedule.length; i++) {
-      var placed = false;
+      /* 이번 주(월~일) 안의 일정만 달력에 단다. 다음 주 이후 일정은 지우지 않고 데이터에만 두었다가 그 주가 되면 보인다 */
       for (j = 0; j < days.length; j++) {
-        if (scheduleMatchesDate(state.schedule[i], days[j])) { buckets[j].push(state.schedule[i]); placed = true; break; }
+        if (scheduleMatchesDate(state.schedule[i], days[j])) { buckets[j].push(state.schedule[i]); break; }
       }
-      if (!placed) other.push(state.schedule[i]);
     }
-    var wn = $('weekNote');
-    if (wn) wn.textContent = calendarRangeLabel(days);
-    for (j = 0; j < days.length; j++) grid.appendChild(buildCalCell(days[j], buckets[j], today, j >= 7));
-    if (other.length) grid.appendChild(buildCalOther(other));
-    fillSchedDateOptions(days, today);
+    var st = $('schedTitle');
+    if (st) st.textContent = scheduleTitleText(days);
+    for (j = 0; j < days.length; j++) grid.appendChild(buildCalCell(days[j], buckets[j], today));
+    fillSchedDateOptions(calendarTwoWeekDays(today), today);
   }
   function buildTodoItem(item) {
     var pending = state.pendingDelete && state.pendingDelete.kind === 'todo' && state.pendingDelete.id === item.id;
@@ -2241,16 +2302,66 @@ body.is-locked { overflow: hidden; height: 100%; }
     if (state.canEdit) li.appendChild(makeActBtn('ask-delete', item.id, '×', 'icon-btn', '할 일 지우기'));
     return li;
   }
-  function renderTodos() {
-    var list = $('todoList');
-    clear(list);
-    var doneCount = 0;
-    for (var i = 0; i < state.todos.length; i++) {
-      if (state.todos[i].done) doneCount++;
-      list.appendChild(buildTodoItem(state.todos[i]));
+  /* 할 일은 5개씩 한 쪽 — 5개를 넘으면 옆으로 넘긴다 (스와이프 또는 ‹ › 버튼) */
+  var TODO_PAGE_SIZE = 5;
+  function todoPageCount() { return Math.max(1, Math.ceil(state.todos.length / TODO_PAGE_SIZE)); }
+  function updateTodoPager(scrollToPage) {
+    var track = $('todoList');
+    if (!track) return;
+    var pages = todoPageCount();
+    if (state.todoPage >= pages) state.todoPage = pages - 1;
+    if (state.todoPage < 0) state.todoPage = 0;
+    if (scrollToPage) track.scrollLeft = state.todoPage * track.clientWidth;
+    $('todoPageInd').textContent = (state.todoPage + 1) + '/' + pages;
+    $('todoPrev').disabled = state.todoPage <= 0;
+    $('todoNext').disabled = state.todoPage >= pages - 1;
+    $('todoNav').hidden = pages <= 1;
+  }
+  function goTodoPage(i) {
+    var pages = todoPageCount();
+    if (pages < 2) return;
+    if (i < 0) i = 0;
+    if (i > pages - 1) i = pages - 1;
+    state.todoPage = i;
+    updateTodoPager(true);
+  }
+  function onTodoScroll() {
+    var track = $('todoList');
+    var pages = todoPageCount();
+    if (!track || pages < 2) return;
+    var w = track.clientWidth || 1;
+    var p = Math.round(track.scrollLeft / w);
+    if (p < 0) p = 0;
+    if (p > pages - 1) p = pages - 1;
+    if (p !== state.todoPage) {
+      state.todoPage = p;
+      updateTodoPager(false);
     }
-    if (!state.todos.length) list.appendChild(el('li', 'empty-note', '할 일이 없어요. 아래에서 추가해 보세요.'));
-    $('todoCount').textContent = state.todos.length ? doneCount + ' / ' + state.todos.length + ' 완료' : '';
+  }
+  function renderTodos() {
+    var track = $('todoList');
+    clear(track);
+    var total = state.todos.length;
+    var doneCount = 0;
+    var i, p;
+    for (i = 0; i < total; i++) {
+      if (state.todos[i].done) doneCount++;
+    }
+    var pages = todoPageCount();
+    if (state.todoPage >= pages) state.todoPage = pages - 1;
+    if (state.todoPage < 0) state.todoPage = 0;
+    for (p = 0; p < pages; p++) {
+      var page = el('ul', 'todo-page');
+      page.setAttribute('data-page', String(p));
+      page.setAttribute('role', 'list');
+      if (!total) page.appendChild(el('li', 'empty-note', '할 일이 없어요. 아래에서 추가해 보세요.'));
+      for (i = p * TODO_PAGE_SIZE; i < total && i < (p + 1) * TODO_PAGE_SIZE; i++) {
+        page.appendChild(buildTodoItem(state.todos[i]));
+      }
+      track.appendChild(page);
+    }
+    $('todoCount').textContent = total ? doneCount + ' / ' + total + ' 완료' : '';
+    updateTodoPager(true);
     state.justDone = null;
   }
 
@@ -2326,10 +2437,10 @@ body.is-locked { overflow: hidden; height: 100%; }
     restartSlideTimer();
   }
   function slideCount() { return state.slides.length; }
-  /* 자동으로 넘어가는 것은 사진이 3장 이상일 때만 (2장은 두 칸에 다 보이므로 그대로 둔다) */
+  /* 자동으로 넘어가는 것은 네 칸에 다 안 들어가 사진이 5장(최대)일 때만 (4장 이하는 네 칸에 다 보이므로 그대로 둔다) */
   function restartSlideTimer() {
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
-    if (state.playing && state.photos.length >= 3) {
+    if (state.playing && state.photos.length > SLOT_COUNT) {
       state.timer = setInterval(function () {
         if (document.hidden) return;
         goSlide(state.index + 1);
@@ -2344,9 +2455,9 @@ body.is-locked { overflow: hidden; height: 100%; }
     renderAlbum();
     restartSlideTimer();
   }
-  /* 세 칸에 보여 줄 사진: k번째(0~2) 칸은 지금 사진부터 순서대로 다음 사진.
-     사진이 3장 미만이면 남는 뒤쪽 칸은 '사진 추가' 안내 그림 */
-  var SLOT_COUNT = 3;
+  /* 네 칸에 보여 줄 사진: k번째(0~3) 칸은 지금 사진부터 순서대로 다음 사진.
+     사진이 4장 미만이면 남는 뒤쪽 칸은 '사진 추가' 안내 그림 */
+  var SLOT_COUNT = 4;
   function slotSlide(k) {
     var real = state.photos.length;
     var n = state.slides.length;
@@ -2393,11 +2504,11 @@ body.is-locked { overflow: hidden; height: 100%; }
       var realSlide = real > 0 && isRealSlide(slide);
       var canDel = editable && isRealSlide(slide);
       var conf = canDel && confirmId === slide.id;
-      // 각 칸의 순번 배지: 1/5, 2/5, 3/5
+      // 각 칸의 순번 배지: 1/4, 2/4, 3/4, 4/4
       $('photoIdx' + num).textContent = realSlide ? (((state.index + k) % real + 1) + '/' + real) : '';
       $('photoDel' + num).hidden = !canDel || conf;
       $('photoConfirm' + num).hidden = !conf;
-      // 사진이 3장 미만일 때 남는 뒤쪽 칸은 '사진 추가' 안내 칸
+      // 사진이 4장 미만일 때 남는 뒤쪽 칸은 '사진 추가' 안내 칸
       var hint = !!(slide.placeholder && slide.key === 'add');
       $('slot' + num).className = 'pol-slot' + (hint ? ' is-add-hint' : '');
     }
@@ -2405,9 +2516,10 @@ body.is-locked { overflow: hidden; height: 100%; }
     $('caption').textContent = top.placeholder ? top.caption : (top.caption || '우리 가족의 한 장면');
     $('albumCount').textContent = real ? ((state.index + 1) + ' / ' + real) : '';
 
-    var multi = real >= 2;
+    /* 네 칸에 다 들어가면(4장 이하) 넘길 필요가 없다 — 5장(최대)일 때만 컨트롤과 자동 넘김 */
+    var multi = real > SLOT_COUNT;
     $('albumControls').hidden = !multi;
-    $('playBtn').hidden = real < 3;
+    $('playBtn').hidden = real <= SLOT_COUNT;
     $('playBtn').className = 'ctrl play' + (state.playing ? '' : ' is-paused');
     $('playBtn').setAttribute('aria-label', state.playing ? '일시정지' : '재생');
 
@@ -2912,6 +3024,10 @@ body.is-locked { overflow: hidden; height: 100%; }
   function bindEvents() {
     $('prevBtn').addEventListener('click', function () { goSlide(state.index - 1); });
     $('nextBtn').addEventListener('click', function () { goSlide(state.index + 1); });
+    $('todoPrev').addEventListener('click', function () { goTodoPage(state.todoPage - 1); });
+    $('todoNext').addEventListener('click', function () { goTodoPage(state.todoPage + 1); });
+    $('todoList').addEventListener('scroll', onTodoScroll);
+    window.addEventListener('resize', function () { updateTodoPager(true); });
     $('playBtn').addEventListener('click', function () {
       state.playing = !state.playing;
       restartSlideTimer();
