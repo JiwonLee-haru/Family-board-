@@ -205,6 +205,17 @@ button { font-family: inherit; }
   font-size: 13px; line-height: 1.45; color: var(--ink-soft); white-space: nowrap;
 }
 .air-chip b { font-weight: 700; color: var(--ink); }
+/* 미세먼지 색깔 도트 + 표정 이모지: 🟢 같은 유니코드 12 이모지는 iOS 12에서 깨지므로 색은 CSS 원형 도트로 그린다 */
+.air-chip .dust-mark { display: inline-block; margin-right: 4px; white-space: nowrap; }
+.air-chip .dust-dot {
+  display: inline-block; width: 9px; height: 9px; margin-right: 3px; border-radius: 50%;
+  vertical-align: 0.05em; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+.air-chip .dust-dot.is-good { background: #2e86de; }
+.air-chip .dust-dot.is-fair { background: #27ae60; }
+.air-chip .dust-dot.is-poor { background: #e67e22; }
+.air-chip .dust-dot.is-bad { background: #d63031; }
+.air-chip .dust-face { line-height: 1; }
 .air-chip .grade { font-weight: 700; }
 .air-chip.g-good .grade { color: var(--good); }
 .air-chip.g-fair .grade { color: var(--fair); }
@@ -1482,6 +1493,21 @@ body.is-locked { overflow: hidden; height: 100%; }
     if (g === '매우나쁨') return 'g-worst';
     return '';
   }
+  /* 미세먼지 등급 → 색깔 도트(is-good|is-fair|is-poor|is-bad)와 표정 이모지. iOS 12에서도 100% 그려지는 이모지만 쓴다. */
+  function dustDotClass(g) {
+    if (g === '좋음') return 'is-good';
+    if (g === '보통') return 'is-fair';
+    if (g === '나쁨') return 'is-poor';
+    if (g === '매우나쁨') return 'is-bad';
+    return '';
+  }
+  function dustFace(g) {
+    if (g === '좋음') return '😊';
+    if (g === '보통') return '🙂';
+    if (g === '나쁨') return '😷';
+    if (g === '매우나쁨') return '😫';
+    return '';
+  }
   function renderAir(aq) {
     var box = $('airChips');
     clear(box);
@@ -1497,7 +1523,15 @@ body.is-locked { overflow: hidden; height: 100%; }
       if (!d || d.value === null || d.value === undefined) continue;
       any = true;
       var grade = d.grade_1h || d.grade_24h || '';
+      var dotCls = dustDotClass(grade);
       var chip = el('span', 'air-chip ' + gradeClass(grade));
+      if (dotCls) {
+        var mark = el('span', 'dust-mark');
+        mark.setAttribute('aria-hidden', 'true');
+        mark.appendChild(el('span', 'dust-dot ' + dotCls));
+        mark.appendChild(el('span', 'dust-face', dustFace(grade)));
+        chip.appendChild(mark);
+      }
       chip.appendChild(el('b', '', items[i].name));
       chip.appendChild(el('span', 'grade', grade ? (' ' + grade) : ' 측정값 없음'));
       chip.appendChild(el('span', 'val', ' ' + Math.round(Number(d.value))));
