@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-28T01:32:54.284Z",
+  "updated_at": "2026-12-28T02:04:00.258Z",
   "notice": "•",
   "schedules": [
     {
@@ -23,13 +23,6 @@
       "day": "목",
       "text": "새해 전날",
       "order": 30
-    },
-    {
-      "id": "sched.fri",
-      "date": "1/1",
-      "day": "금",
-      "text": "신정 · 가스검침체크",
-      "order": 40
     },
     {
       "id": "sched.next.tue",
