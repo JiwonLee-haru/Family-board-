@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "updated_at": "2026-12-28T00:42:30.932Z",
+  "updated_at": "2026-12-28T01:32:54.284Z",
   "notice": "•",
   "schedules": [
     {
       "id": "sched.tue",
       "date": "12/29",
       "day": "화",
-      "text": "유안 생일 반… · 히히호호",
+      "text": "하루 생일 반… · 히히호호",
       "order": 20
     },
     {
@@ -30,12 +30,40 @@
       "day": "금",
       "text": "신정 · 가스검침체크",
       "order": 40
+    },
+    {
+      "id": "sched.next.tue",
+      "date": "1/5",
+      "day": "화",
+      "text": "히히호호",
+      "order": 50
+    },
+    {
+      "id": "sched.next.fri",
+      "date": "1/8",
+      "day": "금",
+      "text": "히로시마",
+      "order": 60
+    },
+    {
+      "id": "sched.next.sat",
+      "date": "1/9",
+      "day": "토",
+      "text": "히로시마",
+      "order": 70
+    },
+    {
+      "id": "sched.next.sun",
+      "date": "1/10",
+      "day": "일",
+      "text": "히로시마",
+      "order": 80
     }
   ],
   "todos": [
     {
       "id": "tmy5wf6rshn",
-      "text": "12/29 오전 유안이 케이크 보내기",
+      "text": "12/29 오전 하루 케이크 보내기",
       "done": false,
       "order": 1798378996744
     },
