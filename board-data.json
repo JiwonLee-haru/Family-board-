@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-30T02:39:51.362Z",
+  "updated_at": "2026-12-30T02:39:53.493Z",
   "notice": "[알림장 코멘트]\n• 하루 칫솔·립밤 챙겨 보내기",
   "schedules": [
     {
@@ -61,12 +61,6 @@
     }
   ],
   "todos": [
-    {
-      "id": "tmy8slqphuh",
-      "text": "하루 칫솔·립밤 챙겨 보내기",
-      "done": true,
-      "order": 1798378996743
-    },
     {
       "id": "tmy6jyyz74f",
       "text": "재활용품 챙기기",
