@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-30T02:39:43.108Z",
+  "updated_at": "2026-12-30T02:39:45.918Z",
   "notice": "[알림장 코멘트]\n• 하루 칫솔·립밤 챙겨 보내기",
   "schedules": [
     {
@@ -78,12 +78,6 @@
       "text": "자동차세납부",
       "done": false,
       "order": 1798433330023
-    },
-    {
-      "id": "tmy6ud5hzka",
-      "text": "하루 신발·방한용품·바지 젖은 곳 확인하기",
-      "done": true,
-      "order": 1798436008727
     },
     {
       "id": "tmy6ud5i0ay",
