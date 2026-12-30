@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-29T14:19:42.581Z",
+  "updated_at": "2026-12-30T02:39:43.108Z",
   "notice": "[알림장 코멘트]\n• 하루 칫솔·립밤 챙겨 보내기",
   "schedules": [
     {
@@ -66,12 +66,6 @@
       "text": "하루 칫솔·립밤 챙겨 보내기",
       "done": false,
       "order": 1798378996743
-    },
-    {
-      "id": "tmy5wf6rshn",
-      "text": "12/29 오전 하루 케이크 보내기",
-      "done": true,
-      "order": 1798378996744
     },
     {
       "id": "tmy6jyyz74f",
